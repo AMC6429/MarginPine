@@ -111,7 +111,9 @@ console.log(`eBay dropdown consistency regressions passed. Total assertions: ${n
 import { readFileSync } from 'node:fs';
 const layout = readFileSync(new URL('../src/layouts/BaseLayout.astro', import.meta.url), 'utf8');
 const stickyChecks = [
-  ['.calc-main>.results{position:sticky;top:88px;max-height:calc(100dvh - 104px)', 'sticky panel constrained to calc-main with viewport cap'],
+  ['.calc-main>.results.results-sticky{position:sticky;top:88px}', 'sticky only via fit-checked class, no internal scroll'],
+  ["panel.classList.toggle('results-sticky',fits)", 'JS toggles sticky by panel-vs-viewport fit'],
+  ['panel.offsetHeight<=window.innerHeight-104', 'complete panel must fit below header to stick'],
   ['body:has(.sticky-result) .consent{bottom:calc(79px', 'consent banner clears mobile sticky bar'],
   ['.sticky-result span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}', 'sticky bar label cannot wrap'],
   ['min-height:57px;display:flex', 'sticky bar stable height'],
@@ -123,6 +125,7 @@ for (const [needle, label] of stickyChecks) {
   if (!layout.includes(needle)) throw new Error(`sticky regression missing: ${label}`); n++;
 }
 if (layout.includes('.calc>.results{position:sticky')) throw new Error('old unconstrained sticky rule returned'); n++;
+if (/\.results\{[^}]*overflow-y:auto/.test(layout)||layout.includes('max-height:calc(100dvh - 104px);overflow-y:auto')) throw new Error('results panel nested scroll returned'); n++;
 for (const slug of ['ebay','etsy','paypal','markup','profit-margin','break-even']) {
   const page = readFileSync(new URL(`../src/pages/${slug}-fee-calculator.astro`.replace('markup-fee','markup').replace('profit-margin-fee','profit-margin').replace('break-even-fee','break-even'), import.meta.url), 'utf8');
   if (!page.includes('<div class="calc-main"><div class="grid">')) throw new Error(`${slug}: calc-main wrapper missing`); n++;

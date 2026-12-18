@@ -25,6 +25,12 @@ t(base.includes('scroll-padding-bottom:calc(var(--consent-reserve)'),'scroll pad
 t(base.includes('a,button,input,select,textarea,[tabindex]{scroll-margin-bottom:calc(var(--consent-reserve)'),'interactive scroll margin');
 t(base.includes('ResizeObserver(reserveSpace)'),'reserve observer');
 t(base.includes('body{padding-bottom:var(--consent-reserve)}'),'body reserve padding');
+// Option B pine header
+t(base.includes('header.site{background:#0B3D2E;border-bottom:2px solid #C08A2D}'),'pine header gold border');
+t(base.includes('header.site .brand{color:#FFFFFF}'),'white wordmark');
+t(base.includes('nav.tools>a,.nav-btn{color:#FFFFFF}'),'white nav');
+t(base.includes('box-shadow:inset 0 -3px 0 #C08A2D'),'gold active indicator');
+t(base.includes('.nav-menu a{color:#FFFFFF}'),'mobile menu white links');
 // preserved
 t(base.includes('ca-pub-8111497606214534'),'adsense meta');
 t(base.includes('G-NJQRRXJR88'),'ga4 id');
