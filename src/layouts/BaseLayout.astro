@@ -373,6 +373,14 @@ header.site a:focus-visible,header.site button:focus-visible{outline:2px solid #
  .nav-menu a:hover{background:rgba(255,255,255,.10)}
  .nav-menu a[aria-current]{background:rgba(255,255,255,.14);color:#FFFFFF;box-shadow:inset 3px 0 0 #C08A2D}
 }
+
+/* Smart auto-hide header: sticky in-flow (space reserved, zero CLS),
+   transform-only 230ms slide. Hidden state toggled by scroll script;
+   never hides while menus open or focus is inside (script-enforced). */
+header.site{transition:transform .23s ease;will-change:transform}
+header.site.header-hidden{transform:translateY(-100%)}
+@media(min-width:960px){.calc-main>.results.results-sticky{transition:top .23s ease}body.header-hidden .calc-main>.results.results-sticky{top:16px}}
+@media(prefers-reduced-motion:reduce){header.site{transition:none}}
 </style>
 </head>
 <body>
@@ -440,6 +448,31 @@ document.querySelectorAll('.nav-group').forEach(g=>{
  g.addEventListener('focusout',e=>{if(!g.contains(e.relatedTarget)){cancelClose();pinned=false;setOpen(false);suppress=false;g.classList.remove('suppress-hover');}});
 });
 document.addEventListener('click',e=>{if(!e.target.closest('.nav-group'))document.querySelectorAll('.nav-group.open').forEach(x=>{x.classList.remove('open');x.querySelector('.nav-btn').setAttribute('aria-expanded','false')})});
+
+(function(){
+ // Smart auto-hide header: visible at top, hides on scroll down,
+ // reappears on scroll up. Hysteresis thresholds prevent flicker from
+ // minor movements; locked visible while a menu is open or keyboard
+ // focus is inside the header. Reduced motion: header never hides.
+ const header=document.querySelector('header.site');
+ if(!header)return;
+ const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+ let lastY=window.scrollY,downAcc=0,upAcc=0,ticking=false;
+ const locked=()=>header.contains(document.activeElement)||!!header.querySelector('.nav-group.open,nav.tools.open');
+ const setHidden=h=>{header.classList.toggle('header-hidden',h);document.body.classList.toggle('header-hidden',h);};
+ const update=()=>{
+   ticking=false;
+   const y=Math.max(0,window.scrollY),dy=y-lastY;lastY=y;
+   if(reduced.matches||y<=80||locked()){downAcc=0;upAcc=0;setHidden(false);return;}
+   if(dy>0){downAcc+=dy;upAcc=0;if(downAcc>24&&y>140)setHidden(true);}
+   else if(dy<0){upAcc+=-dy;downAcc=0;if(upAcc>6)setHidden(false);}
+ };
+ window.addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(update);}},{passive:true});
+ header.addEventListener('focusin',()=>setHidden(false));
+ header.addEventListener('mouseenter',()=>{if(window.scrollY<=140)setHidden(false);});
+ if(reduced.addEventListener)reduced.addEventListener('change',()=>{if(reduced.matches)setHidden(false);});
+})();
+
 const numTxt=id=>{const e=document.getElementById(id);return e?parseFloat(e.textContent.replace(/[^0-9.\-]/g,''))||0:0};
 const isNegTxt=s=>/-\s*\$|-\d/.test(s)&&parseFloat(s.replace(/[^0-9.\-]/g,''))<0;
 function paint(){
