@@ -106,3 +106,25 @@ for (const [cat, store, expected] of labelCases) {
 if (ebayCategoryLabel('most','basic').includes('13.6')) throw new Error('dropdown shows 13.6% under Basic store'); n++;
 if (ebayCategoryLabel('cards','basic').includes('13.25')) throw new Error('dropdown shows 13.25% under Basic store'); n++;
 console.log(`eBay dropdown consistency regressions passed. Total assertions: ${n}`);
+
+// --- Sticky result panel stability regressions (structural) ---
+import { readFileSync } from 'node:fs';
+const layout = readFileSync(new URL('../src/layouts/BaseLayout.astro', import.meta.url), 'utf8');
+const stickyChecks = [
+  ['.calc-main>.results{position:sticky;top:88px;max-height:calc(100dvh - 104px)', 'sticky panel constrained to calc-main with viewport cap'],
+  ['body:has(.sticky-result) .consent{bottom:calc(79px', 'consent banner clears mobile sticky bar'],
+  ['.sticky-result span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}', 'sticky bar label cannot wrap'],
+  ['min-height:57px;display:flex', 'sticky bar stable height'],
+  ['overflow-x:clip', 'no horizontal scrollbar width shifts'],
+  ["closest('[data-mirror]')", 'MutationObserver ignores own mirror writes'],
+  ['pointer:coarse', 'kb-open only for coarse pointers'],
+];
+for (const [needle, label] of stickyChecks) {
+  if (!layout.includes(needle)) throw new Error(`sticky regression missing: ${label}`); n++;
+}
+if (layout.includes('.calc>.results{position:sticky')) throw new Error('old unconstrained sticky rule returned'); n++;
+for (const slug of ['ebay','etsy','paypal','markup','profit-margin','break-even']) {
+  const page = readFileSync(new URL(`../src/pages/${slug}-fee-calculator.astro`.replace('markup-fee','markup').replace('profit-margin-fee','profit-margin').replace('break-even-fee','break-even'), import.meta.url), 'utf8');
+  if (!page.includes('<div class="calc-main"><div class="grid">')) throw new Error(`${slug}: calc-main wrapper missing`); n++;
+}
+console.log(`Sticky panel regressions passed. Total assertions: ${n}`);

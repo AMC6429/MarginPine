@@ -18,7 +18,7 @@ const jsonLd = [{"@context":"https://schema.org","@type":"WebApplication","name"
 <p class="lede">Two questions, one tool: what does PayPal take from a payment — and, in reverse mode, what must you charge to actually receive the amount you want? Stripe's equivalent numbers are shown alongside for an honest comparison.</p>
 <div class="calc" aria-label="PayPal fee calculator">
 <div class="kpi-row" aria-hidden="true"><div class="kpi main"><span>You receive</span><b data-mirror="rNet">—</b></div><div class="kpi"><span>PayPal fee</span><b data-mirror="rFee">—</b></div><div class="kpi"><span>Amount charged</span><b data-mirror="rCharge">—</b></div></div>
-<div class="grid">
+<div class="calc-main"><div class="grid">
 <div class="wide"><label for="mode">Mode</label><select id="mode"><option value="forward">I charge → I receive</option><option value="reverse">I want to receive → charge</option></select></div>
 <div><label for="amount" id="amountLabel">Amount charged ($)</label><input id="amount" type="number" inputmode="decimal" min="0" step="0.01" value="100"></div>
 <div class="wide"><label for="rate">PayPal rate</label><select id="rate">
@@ -31,7 +31,7 @@ const jsonLd = [{"@context":"https://schema.org","@type":"WebApplication","name"
 <tr><td id="rChargeLabel">Amount charged</td><td id="rCharge">—</td></tr>
 <tr><td>PayPal fee</td><td id="rFee">—</td></tr>
 <tr class="total"><td id="rNetLabel">You receive</td><td id="rNet">—</td></tr>
-</table><p class="interpret" id="interpret" aria-live="polite"></p><h3 class="wtg">Where the money goes</h3><div class="calc-bar" data-bar-fee="rFee" data-bar-base="rCharge" aria-hidden="true"><span class="kept"></span><span class="fees"></span></div><p class="bar-cap">Gold = PayPal fee as a share of the amount charged. Green = the amount you actually receive after the fee.</p></div>
+</table><p class="interpret" id="interpret" aria-live="polite"></p><h3 class="wtg">Where the money goes</h3><div class="calc-bar" data-bar-fee="rFee" data-bar-base="rCharge" aria-hidden="true"><span class="kept"></span><span class="fees"></span></div><p class="bar-cap">Gold = PayPal fee as a share of the amount charged. Green = the amount you actually receive after the fee.</p></div></div>
 <h3>PayPal vs Stripe on the same amount</h3>
 <table class="plain"><thead><tr><th>Provider</th><th>Rate</th><th>Fee</th><th>You receive</th></tr></thead>
 <tbody>

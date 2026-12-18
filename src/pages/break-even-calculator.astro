@@ -17,7 +17,7 @@ const jsonLd = [{"@context":"https://schema.org","@type":"WebApplication","name"
 <p class="lede">How many orders must you sell before the shop pays for itself? Enter monthly fixed costs, price and per-unit variable cost — including marketplace fees — to get break-even units, revenue, margin of safety and the volume needed for a target profit.</p>
 <div class="calc" aria-label="Break-even calculator">
 <div class="kpi-row" aria-hidden="true"><div class="kpi main"><span>Break-even units</span><b data-mirror="rUnits">—</b></div><div class="kpi"><span>Contribution / unit</span><b data-mirror="rContrib">—</b></div><div class="kpi"><span>Margin of safety</span><b data-mirror="rSafety">—</b></div></div>
-<div class="grid">
+<div class="calc-main"><div class="grid">
 <div><label for="fixed">Fixed costs per month ($)</label><input id="fixed" type="number" inputmode="decimal" min="0" step="0.01" value="1000"></div>
 <div><label for="price">Selling price per unit ($)</label><input id="price" type="number" inputmode="decimal" min="0" step="0.01" value="50"></div>
 <div><label for="variable">Variable cost per unit ($)</label><input id="variable" type="number" inputmode="decimal" min="0" step="0.01" value="30"><span class="hint">Item + shipping + per-order fees.</span></div>
@@ -31,7 +31,7 @@ const jsonLd = [{"@context":"https://schema.org","@type":"WebApplication","name"
 <tr><td>Break-even revenue</td><td id="rRevenue">—</td></tr>
 <tr><td>Units for target profit</td><td id="rTargetUnits">—</td></tr>
 <tr><td>Margin of safety at expected volume</td><td id="rSafety">—</td></tr>
-</table><p class="interpret" id="interpret" aria-live="polite"></p><h3 class="wtg">Where the money goes</h3><div class="calc-bar" data-bar-fee="rContribPct" data-bar-base="" aria-hidden="true"><span class="kept"></span><span class="fees"></span></div><p class="bar-cap">Green = contribution margin share of price; gold = variable cost share.</p></div>
+</table><p class="interpret" id="interpret" aria-live="polite"></p><h3 class="wtg">Where the money goes</h3><div class="calc-bar" data-bar-fee="rContribPct" data-bar-base="" aria-hidden="true"><span class="kept"></span><span class="fees"></span></div><p class="bar-cap">Green = contribution margin share of price; gold = variable cost share.</p></div></div>
 </div>
 <h2>How break-even works</h2>
 <p>Every sale contributes <strong>price minus variable cost</strong> toward your fixed costs. Break-even is the volume at which those contributions exactly cover the fixed costs — below it you lose money, above it each extra unit drops its full contribution into profit. For online sellers the trap is variable cost: marketplace percentage fees, payment processing, shipping and packaging all scale per order and must be included, or break-even looks far easier than it is.</p>

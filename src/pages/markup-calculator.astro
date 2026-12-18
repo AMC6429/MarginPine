@@ -17,7 +17,7 @@ const jsonLd = [{"@context":"https://schema.org","@type":"WebApplication","name"
 <p class="lede">Turn a cost price into a selling price with a target markup — and see the margin that markup really gives you, including what is left after marketplace or payment fees take their percentage of the price.</p>
 <div class="calc" aria-label="Markup calculator">
 <div class="kpi-row" aria-hidden="true"><div class="kpi main"><span>Selling price</span><b data-mirror="rPrice">—</b></div><div class="kpi"><span>Net profit after fees</span><b data-mirror="rNet">—</b></div><div class="kpi"><span>Net margin</span><b data-mirror="rNetMargin">—</b></div></div>
-<div class="grid">
+<div class="calc-main"><div class="grid">
 <div><label for="cost">Cost price ($)</label><input id="cost" type="number" inputmode="decimal" min="0" step="0.01" value="40"></div>
 <div><label for="markup">Markup (%)</label><input id="markup" type="number" inputmode="decimal" min="0" step="0.1" value="50"></div>
 <div><label for="feePct">Selling fees (% of price) <span class="hint">optional</span></label><input id="feePct" type="number" inputmode="decimal" min="0" step="0.1" value="0"></div>
@@ -29,7 +29,7 @@ const jsonLd = [{"@context":"https://schema.org","@type":"WebApplication","name"
 <tr><td>Selling fees</td><td id="rFee">—</td></tr>
 <tr><td>Net profit after fees</td><td id="rNet">—</td></tr>
 <tr><td>Net margin after fees</td><td id="rNetMargin">—</td></tr>
-</table><p class="interpret" id="interpret" aria-live="polite"></p><h3 class="wtg">Where the money goes</h3><div class="calc-bar" data-bar-fee="rFee" data-bar-base="rPrice" aria-hidden="true"><span class="kept"></span><span class="fees"></span></div><p class="bar-cap">Gold = selling fees as a share of the selling price. Green = price remaining after fees, which still has to cover your product cost — it is not all profit.</p></div>
+</table><p class="interpret" id="interpret" aria-live="polite"></p><h3 class="wtg">Where the money goes</h3><div class="calc-bar" data-bar-fee="rFee" data-bar-base="rPrice" aria-hidden="true"><span class="kept"></span><span class="fees"></span></div><p class="bar-cap">Gold = selling fees as a share of the selling price. Green = price remaining after fees, which still has to cover your product cost — it is not all profit.</p></div></div>
 <h3>Markup ↔ margin conversion table</h3>
 <table class="plain"><thead><tr><th>Markup</th><th>Margin</th><th>Markup</th><th>Margin</th></tr></thead><tbody>
 <tr><td>10%</td><td>9.1%</td><td>75%</td><td>42.9%</td></tr>
