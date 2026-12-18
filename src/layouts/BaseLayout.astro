@@ -172,12 +172,12 @@ section[id]{scroll-margin-top:88px}
 .kpi.neg b{color:var(--red)}.kpi.main.neg{background:#7A271A;border-color:#7A271A}.kpi.main.neg b{color:#fff}
 .calc-main>.grid{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;align-content:start}
 .grid{display:grid;grid-template-columns:minmax(0,1fr);gap:15px}
-@media(min-width:640px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.grid3{grid-template-columns:1fr 1fr 1fr}}
+@media(min-width:640px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.grid3{grid-template-columns:1fr 1fr 1fr}.grid>div{display:grid;grid-template-rows:subgrid;grid-row:span 3;align-content:start}.grid>div>label{margin-bottom:5px}}
 .grid .wide{grid-column:1/-1}
 label{display:block;font-weight:650;font-size:.9rem;margin-bottom:5px;color:#22352B}
 .hint{display:block;font-size:.8rem;color:var(--muted);font-weight:400;margin-top:4px}
 input,select{width:100%;min-width:0;min-height:50px;padding:11px 13px;border:1.5px solid var(--line-strong);border-radius:10px;font:inherit;font-size:1rem;background:#fff;color:var(--ink)}
-select{padding-right:32px}
+select{padding-right:38px;text-overflow:clip}
 input:hover,select:hover{border-color:#94A3B8}
 input:focus,select:focus{border-color:var(--pine-700);box-shadow:0 0 0 3px rgba(20,108,67,.16);outline:none}
 a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid rgba(20,108,67,.45);outline-offset:2px}
@@ -512,7 +512,7 @@ if(document.querySelector('[data-bar-fee],[data-mirror]')){
  const coarse=window.matchMedia('(pointer:coarse)');
  let showTimer=null;
  const hide=()=>{if(showTimer){clearTimeout(showTimer);showTimer=null;}document.body.classList.add('kb-open');};
- const showSoon=()=>{if(showTimer)clearTimeout(showTimer);showTimer=setTimeout(()=>{showTimer=null;document.body.classList.remove('kb-open');},300);};
+ const showSoon=()=>{if(showTimer)clearTimeout(showTimer);showTimer=setTimeout(()=>{showTimer=null;if(document.activeElement&&document.activeElement.matches('input,select,textarea'))return;document.body.classList.remove('kb-open');},300);};
  document.addEventListener('focusin',e=>{if((coarse.matches||window.matchMedia('(max-width:959px)').matches)&&e.target.matches('input,select,textarea'))hide();});
  document.addEventListener('focusout',e=>{if(!e.relatedTarget||!e.relatedTarget.matches('input,select,textarea'))showSoon();});
  // Real keyboard: visual viewport shrinks well below layout viewport

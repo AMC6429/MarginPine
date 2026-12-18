@@ -23,8 +23,8 @@ const jsonLd = [{"@context":"https://schema.org","@type":"WebApplication","name"
 <div><label for="shipCharged">Shipping charged to buyer ($)</label><input id="shipCharged" type="number" inputmode="decimal" min="0" step="0.01" value="5"></div>
 <div><label for="itemCost">Your item / materials cost ($)</label><input id="itemCost" type="number" inputmode="decimal" min="0" step="0.01" value="10"></div>
 <div><label for="shipCost">Your shipping cost ($)</label><input id="shipCost" type="number" inputmode="decimal" min="0" step="0.01" value="4.50"></div>
-<div><label for="offsite">Offsite ads</label><select id="offsite"><option value="0">No offsite ads fee</option><option value="15">15% — under $10k/year</option><option value="12">12% — $10k+/year</option></select></div>
-<details class="advanced"><summary>Advanced settings</summary><div class="grid"><div><label for="transactionPct">Transaction fee (%) <span class="hint">editable</span></label><input id="transactionPct" type="number" inputmode="decimal" min="0" step="0.1" value="6.5"></div></div></details>
+<div class="wide"><label for="offsite">Offsite ads</label><select id="offsite"><option value="0">No offsite ads fee</option><option value="15">15% — under $10k/year</option><option value="12">12% — $10k+/year</option></select></div>
+<details class="advanced"><summary>Advanced settings</summary><div class="grid"><div><label for="transactionPct">Transaction fee (%)</label><input id="transactionPct" type="number" inputmode="decimal" min="0" step="0.1" value="6.5"><span class="hint">Editable.</span></div></div></details>
 </div>
 <div class="results" aria-live="polite"><table>
 <tr><td>Order total (fee base)</td><td id="rTotal">—</td></tr>

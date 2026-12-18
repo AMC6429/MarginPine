@@ -19,13 +19,13 @@ const jsonLd = [{"@context":"https://schema.org","@type":"WebApplication","name"
 <div class="calc" aria-label="PayPal fee calculator">
 <div class="kpi-row" aria-hidden="true"><div class="kpi main"><span>You receive</span><b data-mirror="rNet">—</b></div><div class="kpi"><span>PayPal fee</span><b data-mirror="rFee">—</b></div><div class="kpi"><span>Amount charged</span><b data-mirror="rCharge">—</b></div></div>
 <div class="calc-main"><div class="grid">
-<div class="wide"><label for="mode">Mode</label><select id="mode"><option value="forward">I charge → I receive</option><option value="reverse">I want to receive → charge</option></select></div>
-<div><label for="amount" id="amountLabel">Amount charged ($)</label><input id="amount" type="number" inputmode="decimal" min="0" step="0.01" value="100"></div>
+<div class="wide"><label for="mode">Mode</label><select id="mode"><option value="forward">Charge → receive</option><option value="reverse">Receive → charge</option></select><span class="hint">Reverse mode: enter what you want to receive; we calculate what to charge.</span></div>
+<div class="wide"><label for="amount" id="amountLabel">Amount charged ($)</label><input id="amount" type="number" inputmode="decimal" min="0" step="0.01" value="100"></div>
 <div class="wide"><label for="rate">PayPal rate</label><select id="rate">
-{PAYPAL.map(r=><option value={r.id} data-pct={r.pct} data-fixed={r.fixed}>{r.label} — {r.pct}% + ${r.fixed.toFixed(2)}</option>)}
-</select></div>
-<details class="advanced"><summary>Advanced settings — custom rate</summary><div class="grid"><div><label for="pct">Percentage (%) <span class="hint">editable</span></label><input id="pct" type="number" inputmode="decimal" min="0" step="0.01" value="3.49"></div>
-<div><label for="fixed">Fixed fee ($) <span class="hint">editable</span></label><input id="fixed" type="number" inputmode="decimal" min="0" step="0.01" value="0.49"></div></div></details>
+{PAYPAL.map(r=><option value={r.id} data-pct={r.pct} data-fixed={r.fixed}>{r.label}</option>)}
+</select><span class="hint" id="rateHint">Rate: 3.49% + $0.49 per transaction.</span></div>
+<details class="advanced"><summary>Advanced settings — custom rate</summary><div class="grid"><div><label for="pct">Percentage (%)</label><input id="pct" type="number" inputmode="decimal" min="0" step="0.01" value="3.49"><span class="hint">Editable.</span></div>
+<div><label for="fixed">Fixed fee ($)</label><input id="fixed" type="number" inputmode="decimal" min="0" step="0.01" value="0.49"><span class="hint">Editable.</span></div></div></details>
 </div>
 <div class="results" aria-live="polite"><table>
 <tr><td id="rChargeLabel">Amount charged</td><td id="rCharge">—</td></tr>
@@ -72,6 +72,7 @@ function calc(){
   const pay = paymentFee({amount:charge,pct,fixed});
   const stripe = paymentFee({amount:charge,pct:2.9,fixed:0.30});
   $('cPayRate').textContent = pct + '% + $' + fixed.toFixed(2);
+  const ro=$('rate').selectedOptions[0]; $('rateHint').textContent = 'Rate: ' + ro.dataset.pct + '% + $' + Number(ro.dataset.fixed).toFixed(2) + ' per transaction.';
   $('cPayFee').textContent=fmt(pay.fee); $('cPayNet').textContent=fmt(pay.net);
   $('cStripeFee').textContent=fmt(stripe.fee); $('cStripeNet').textContent=fmt(stripe.net);
   if(amount<=0){$('rFee').textContent=fmt(0);$('rNet').textContent=fmt(0);$('cPayFee').textContent=fmt(0);$('cPayNet').textContent=fmt(0);$('cStripeFee').textContent=fmt(0);$('cStripeNet').textContent=fmt(0);}

@@ -34,4 +34,19 @@ t(base.includes('.nav-menu a{color:#FFFFFF}'),'mobile menu white links');
 // preserved
 t(base.includes('ca-pub-8111497606214534'),'adsense meta');
 t(base.includes('G-NJQRRXJR88'),'ga4 id');
+// dropdown clipping fix: name in select, full rate underneath, wide fields
+const ebay=fs.readFileSync(new URL('../src/pages/ebay-fee-calculator.astro',import.meta.url),'utf8');
+const paypal=fs.readFileSync(new URL('../src/pages/paypal-fee-calculator.astro',import.meta.url),'utf8');
+const square=fs.readFileSync(new URL('../src/pages/square-fee-calculator.astro',import.meta.url),'utf8');
+const etsy=fs.readFileSync(new URL('../src/pages/etsy-fee-calculator.astro',import.meta.url),'utf8');
+t(ebay.includes('class="wide"><label for="category"')&&ebay.includes('id="feeHint"')&&!ebay.includes('storeHint'),'ebay category wide + single combined fee helper');
+t(ebay.includes('Manual override active')&&ebay.includes("r.category.label + ' · ' + who"),'fee hint syncs category/store/override');
+t(ebay.includes("r.pct + '% up to $'")&&ebay.includes("% + $0.40/order"),'ebay helper shows full rate');
+t(base.includes('grid-template-rows:subgrid'),'paired inputs align via subgrid');
+t(base.includes("document.activeElement.matches('input,select,textarea'))return"),'sticky bar stays hidden while input focused');
+t(!ebay.includes('editable — manual override</span></label>'),'override hint below input');
+t(paypal.includes('id="rateHint"')&&paypal.includes('{r.label}</option>'),'paypal label-only + rate helper');
+t(square.includes('class="wide"><label for="plan"')&&square.includes('class="wide"><label for="method"'),'square selects wide');
+t(etsy.includes('class="wide"><label for="offsite"'),'etsy offsite wide');
+t(base.includes('select{padding-right:38px'),'select arrow space');
 console.log(`Phase23C regressions passed. Assertions: ${n}`);

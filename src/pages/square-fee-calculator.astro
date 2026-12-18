@@ -21,9 +21,9 @@ const jsonLd = [{"@context":"https://schema.org","@type":"WebApplication","name"
 <div class="kpi-row" aria-hidden="true"><div class="kpi main"><span>You keep</span><b data-mirror="rNet">—</b></div><div class="kpi"><span>Square fee</span><b data-mirror="rFee">—</b></div><div class="kpi"><span>Effective rate</span><b data-mirror="rEffective">—</b></div></div>
 <div class="calc-main"><div class="grid">
 <div><label for="amount">Payment amount ($)</label><input id="amount" type="number" inputmode="decimal" min="0" step="0.01" value="100"></div>
-<div><label for="plan">Square plan</label><select id="plan">{SQUARE.plans.map(p => <option value={p.id}>{p.label}</option>)}</select></div>
-<div><label for="method">How the payment is taken</label><select id="method">{SQUARE.methods.map(m => <option value={m.id}>{m.short}</option>)}</select><span class="hint" id="rateHint"></span></div>
-<div><label for="targetNet">Want to receive exactly ($) <span class="hint">reverse calculation</span></label><input id="targetNet" type="number" inputmode="decimal" min="0" step="0.01" value="100"></div>
+<div><label for="targetNet">Want to receive exactly ($)</label><input id="targetNet" type="number" inputmode="decimal" min="0" step="0.01" value="100"><span class="hint">Reverse calculation.</span></div>
+<div class="wide"><label for="plan">Square plan</label><select id="plan">{SQUARE.plans.map(p => <option value={p.id}>{p.label.replace('Square ','')}</option>)}</select></div>
+<div class="wide"><label for="method">How the payment is taken</label><select id="method">{SQUARE.methods.map(m => <option value={m.id}>{m.short}</option>)}</select><span class="hint" id="rateHint"></span></div>
 <details class="advanced"><summary>Editable rates &amp; monthly model (defaults: $10,000 volume, $50 ticket)</summary><div class="grid">
 <div><label for="pct">Percentage rate (%)</label><input id="pct" type="number" inputmode="decimal" min="0" step="0.01" value="2.6"></div>
 <div><label for="fixed">Fixed fee per payment ($)</label><input id="fixed" type="number" inputmode="decimal" min="0" step="0.01" value="0.15"></div>
@@ -70,7 +70,7 @@ let override = false;
 function syncRates(){
   const r = squareRateFor($('plan').value, $('method').value);
   if(!override){ $('pct').value = r.pct; $('fixed').value = r.fixed; }
-  $('rateHint').textContent = r.plan.label.split(' — ')[0] + ' · ' + r.method.label + ': ' + r.pct + '% + $' + r.fixed.toFixed(2) + (override ? ' (manual override active)' : '');
+  $('rateHint').textContent = r.plan.label.split(' — ')[0] + ' ($' + r.plan.monthly + '/mo per location) · ' + r.method.label + ': ' + r.pct + '% + $' + r.fixed.toFixed(2) + (override ? ' (manual override active)' : '');
   return r;
 }
 function calc(){
