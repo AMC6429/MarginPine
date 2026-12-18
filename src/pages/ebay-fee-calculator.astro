@@ -2,7 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Faq from '../components/Faq.astro';
 import Related from '../components/Related.astro';
-import { EBAY, FEES_CHECKED } from '../lib/fees.mjs';
+import { EBAY, FEES_CHECKED, ebayCategoryLabel } from '../lib/fees.mjs';
 const faqs = [
 ["What percentage does eBay take from a sale?","For most categories without a store, eBay's final value fee is 13.6% of the total sale amount (item price + shipping + sales tax) up to $7,500, then 2.35% above that, plus $0.40 per order ($0.30 on orders of $10 or less). Rates checked "+FEES_CHECKED+" against eBay's official Selling Fees page."],
 ["Are eBay fees charged on shipping and tax too?","Yes. The final value fee percentage applies to the total amount the buyer pays, including shipping you charge and sales tax eBay collects. That is why this calculator asks for shipping charged and tax separately — leaving them out understates your fees."],
@@ -17,19 +17,20 @@ const jsonLd = [{"@context":"https://schema.org","@type":"WebApplication","name"
 <h1>eBay Fee &amp; Profit Calculator</h1>
 <p class="lede">See exactly what eBay takes from a sale — final value fee, per-order fee, insertion and promoted listing costs — and what you actually keep. Then switch on the monthly model to test whether a store subscription pays for itself at your sales volume.</p>
 <div class="calc" aria-label="eBay fee calculator">
+<div class="kpi-row" aria-hidden="true"><div class="kpi main"><span>Net profit</span><b data-mirror="rNet">—</b></div><div class="kpi"><span>Total eBay fees</span><b data-mirror="rFees">—</b></div><div class="kpi"><span>Net margin</span><b data-mirror="rMargin">—</b></div></div>
 <div class="grid">
 <div><label for="price">Item price ($)</label><input id="price" type="number" inputmode="decimal" min="0" step="0.01" value="100"></div>
 <div><label for="shipCharged">Shipping charged to buyer ($)</label><input id="shipCharged" type="number" inputmode="decimal" min="0" step="0.01" value="0"></div>
 <div><label for="tax">Sales tax collected ($)</label><input id="tax" type="number" inputmode="decimal" min="0" step="0.01" value="0"><span class="hint">Fees apply to tax too.</span></div>
 <div><label for="category">Category</label><select id="category">
-{EBAY.categories.map(c=><option value={c.id} data-pct={c.pct}>{c.label} — {c.pct}%</option>)}
+{EBAY.categories.map(c=><option value={c.id}>{ebayCategoryLabel(c.id,'none')}</option>)}
 </select></div>
-<div><label for="store">Store subscription</label><select id="store"><option value="none">No store</option><option value="basic">Basic store or above (12.7% most categories)</option></select></div>
-<div><label for="pct">Final value fee rate (%) <span class="hint">editable</span></label><input id="pct" type="number" inputmode="decimal" min="0" step="0.01" value="13.6"></div>
+<div><label for="store">Store subscription</label><select id="store"><option value="none">No store</option><option value="basic">Basic store or above</option></select><span class="hint" id="storeHint">No store: 13.6% for most categories (up to $7,500, then 2.35%).</span></div>
+<div><label for="pct">Final value fee rate (%) <span class="hint">editable — manual override</span></label><input id="pct" type="number" inputmode="decimal" min="0" step="0.01" value="13.6"></div>
 <div><label for="itemCost">Your item cost ($)</label><input id="itemCost" type="number" inputmode="decimal" min="0" step="0.01" value="55"></div>
 <div><label for="shipCost">Your shipping cost ($)</label><input id="shipCost" type="number" inputmode="decimal" min="0" step="0.01" value="0"></div>
-<div><label for="promoted">Promoted listings ad rate (%)</label><input id="promoted" type="number" inputmode="decimal" min="0" step="0.1" value="0"></div>
-<div><label for="insertion">Insertion fee for this listing ($)</label><input id="insertion" type="number" inputmode="decimal" min="0" step="0.01" value="0"><span class="hint">Per listing, $0.35 after free listings. Set 0 if this listing used a free allowance.</span></div>
+<details class="advanced"><summary>Advanced settings</summary><div class="grid"><div><label for="promoted">Promoted listings ad rate (%)</label><input id="promoted" type="number" inputmode="decimal" min="0" step="0.1" value="0"></div>
+<div><label for="insertion">Insertion fee for this listing ($)</label><input id="insertion" type="number" inputmode="decimal" min="0" step="0.01" value="0"><span class="hint">Per listing, $0.35 after free listings. Set 0 if this listing used a free allowance.</span></div></div></details>
 </div>
 <div class="results" aria-live="polite"><table>
 <tr><td>Total sale amount (fee base)</td><td id="rTotal">—</td></tr>
@@ -39,7 +40,7 @@ const jsonLd = [{"@context":"https://schema.org","@type":"WebApplication","name"
 <tr><td>Total eBay fees</td><td id="rFees">—</td></tr>
 <tr class="total"><td>Your net profit</td><td id="rNet">—</td></tr>
 <tr><td>Net margin on item price</td><td id="rMargin">—</td></tr>
-</table></div>
+</table><p class="interpret" id="interpret" aria-live="polite"></p><h3 class="wtg">Where the money goes</h3><div class="calc-bar" data-bar-fee="rFees" data-bar-base="rTotal" aria-hidden="true"><span class="kept"></span><span class="fees"></span></div><p class="bar-cap">Gold = eBay fees as a share of the total sale amount. Green = amount remaining after eBay fees, before item and shipping costs — that remainder is not profit.</p></div>
 <h3>Monthly shop model</h3>
 <div class="grid grid3">
 <div><label for="orders">Orders per month</label><input id="orders" type="number" inputmode="decimal" min="0" step="1" value="50"></div>
@@ -67,15 +68,22 @@ const jsonLd = [{"@context":"https://schema.org","@type":"WebApplication","name"
 <Related links={[["/etsy-fee-calculator/","Etsy Fee Calculator","Compare the same item's fees on Etsy."],["/profit-margin-calculator/","Profit Margin Calculator","Fee-aware net margin and target pricing."],["/break-even-calculator/","Break-even Calculator","Orders needed to cover your monthly costs."]]} />
 <script>
 import { ebayProfit, insertionMonthlyCost } from '../lib/calc.mjs';
+import { ebayRateFor, ebayStoreHint, ebayCategoryLabel } from '../lib/fees.mjs';
 const $ = id => document.getElementById(id);
 const num = id => Math.max(0, parseFloat($(id).value) || 0);
-const fmt = n => isFinite(n) ? '$' + n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}) : '—';
+const fmt = n => isFinite(n) ? (n<0?'-$':'$') + Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}) : '—';
 function syncRate(){
-  const sel = $('category'); const base = parseFloat(sel.selectedOptions[0].dataset.pct);
-  $('pct').value = ($('store').value === 'basic' && sel.value === 'most') ? 12.7 : base;
+  // Dropdown labels always show default category rates for the selected store tier.
+  [...$('category').options].forEach(o => { o.textContent = ebayCategoryLabel(o.value, $('store').value); });
+  const r = ebayRateFor($('category').value, $('store').value);
+  $('pct').value = r.pct;
+  $('storeHint').textContent = ebayStoreHint($('category').value, $('store').value);
+}
+function syncHint(){
+  $('storeHint').textContent = ebayStoreHint($('category').value, $('store').value, num('pct'));
 }
 function calc(){
-  const cap = ($('store').value === 'basic' && $('category').value === 'most') ? 2500 : 7500;
+  const cap = ebayRateFor($('category').value, $('store').value).cap;
   const r = ebayProfit({ price:num('price'), shippingCharged:num('shipCharged'), tax:num('tax'),
     itemCost:num('itemCost'), shippingCost:num('shipCost'), pct:num('pct'), cap, pctAbove:2.35,
     perOrder:0.40, perOrderSmall:0.30, smallThreshold:10, insertion:num('insertion'), promotedPct:num('promoted') });
@@ -89,11 +97,18 @@ function calc(){
   $('mInsertion').textContent = fmt(insertionMonthly);
   $('mFees').textContent = fmt((r.totalFees-r.insertion)*orders + insertionMonthly);
   $('mNet').textContent = fmt((r.netProfit+r.insertion)*orders - insertionMonthly - num('subCost') - num('otherCosts'));
+  if(r.total<=0){['rFvf','rOrder','rPromoted','rFees','rNet'].forEach(id=>$(id).textContent=fmt(0));$('rMargin').textContent='0.00%';}
+  const ip=$('interpret'); ip.classList.toggle('neg',r.total>0&&r.netProfit<0);
+  ip.textContent = r.total<=0 ? 'Enter a sale price to see your profit after eBay fees.'
+    : r.netProfit<0 ? 'You lose '+fmt(Math.abs(r.netProfit))+' on this sale after fees and costs — raise the price or cut costs before listing.'
+    : 'You keep '+fmt(r.netProfit)+' of this '+fmt(r.total)+' sale after eBay fees and your costs — a '+r.marginPct.toFixed(1)+'% net margin on the item price.';
 }
 document.querySelectorAll('input,select').forEach(el => el.addEventListener('input', () => {
   if (el.id === 'category' || el.id === 'store') syncRate();
+  if (el.id === 'pct') syncHint();
   calc();
 }));
 calc();
 </script>
+<div class="sticky-result" aria-hidden="true"><span>Net profit</span><b data-mirror="rNet">—</b></div>
 </BaseLayout>

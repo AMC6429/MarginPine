@@ -16,6 +16,7 @@ const jsonLd = [{"@context":"https://schema.org","@type":"WebApplication","name"
 <h1>Markup Calculator</h1>
 <p class="lede">Turn a cost price into a selling price with a target markup — and see the margin that markup really gives you, including what is left after marketplace or payment fees take their percentage of the price.</p>
 <div class="calc" aria-label="Markup calculator">
+<div class="kpi-row" aria-hidden="true"><div class="kpi main"><span>Selling price</span><b data-mirror="rPrice">—</b></div><div class="kpi"><span>Net profit after fees</span><b data-mirror="rNet">—</b></div><div class="kpi"><span>Net margin</span><b data-mirror="rNetMargin">—</b></div></div>
 <div class="grid">
 <div><label for="cost">Cost price ($)</label><input id="cost" type="number" inputmode="decimal" min="0" step="0.01" value="40"></div>
 <div><label for="markup">Markup (%)</label><input id="markup" type="number" inputmode="decimal" min="0" step="0.1" value="50"></div>
@@ -28,7 +29,7 @@ const jsonLd = [{"@context":"https://schema.org","@type":"WebApplication","name"
 <tr><td>Selling fees</td><td id="rFee">—</td></tr>
 <tr><td>Net profit after fees</td><td id="rNet">—</td></tr>
 <tr><td>Net margin after fees</td><td id="rNetMargin">—</td></tr>
-</table></div>
+</table><p class="interpret" id="interpret" aria-live="polite"></p><h3 class="wtg">Where the money goes</h3><div class="calc-bar" data-bar-fee="rFee" data-bar-base="rPrice" aria-hidden="true"><span class="kept"></span><span class="fees"></span></div><p class="bar-cap">Gold = selling fees as a share of the selling price. Green = price remaining after fees, which still has to cover your product cost — it is not all profit.</p></div>
 <h3>Markup ↔ margin conversion table</h3>
 <table class="plain"><thead><tr><th>Markup</th><th>Margin</th><th>Markup</th><th>Margin</th></tr></thead><tbody>
 <tr><td>10%</td><td>9.1%</td><td>75%</td><td>42.9%</td></tr>
@@ -49,14 +50,19 @@ const jsonLd = [{"@context":"https://schema.org","@type":"WebApplication","name"
 import { markupCalc } from '../lib/calc.mjs';
 const $ = id => document.getElementById(id);
 const num = id => Math.max(0, parseFloat($(id).value) || 0);
-const fmt = n => isFinite(n) ? '$' + n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}) : '—';
+const fmt = n => isFinite(n) ? (n<0?'-$':'$') + Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}) : '—';
 function calc(){
   const r = markupCalc({cost:num('cost'),markupPct:num('markup'),feePct:num('feePct')});
   $('rPrice').textContent=fmt(r.price); $('rProfit').textContent=fmt(r.profit);
   $('rMargin').textContent=r.marginPct.toFixed(2)+'%'; $('rFee').textContent=fmt(r.fee);
   $('rNet').textContent=fmt(r.netProfit); $('rNetMargin').textContent=r.netMarginPct.toFixed(2)+'%';
+  const ip=$('interpret'); ip.classList.toggle('neg',r.netProfit<0);
+  ip.textContent = r.price<=0 ? 'Enter a cost and markup to set your selling price.'
+    : r.netProfit<0 ? 'After fees you lose '+fmt(Math.abs(r.netProfit))+' per sale at this price — increase the markup.'
+    : 'A '+num('markup')+'% markup gives a '+r.marginPct.toFixed(1)+'% gross margin; after fees you keep '+fmt(r.netProfit)+' per sale ('+r.netMarginPct.toFixed(1)+'% net margin).';
 }
 document.querySelectorAll('input').forEach(el=>el.addEventListener('input',calc));
 calc();
 </script>
+<div class="sticky-result" aria-hidden="true"><span>Selling price</span><b data-mirror="rPrice">—</b></div>
 </BaseLayout>

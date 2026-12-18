@@ -1,5 +1,14 @@
 ---
+const icons = {
+'/ebay-fee-calculator/':'<path d="M3.5 3.5H12l8.5 8.5-8.5 8.5L3.5 12z"/><circle cx="8" cy="8" r="1.8" class="acc"/>',
+'/etsy-fee-calculator/':'<path d="M4 10l1.2-5h13.6L20 10"/><path d="M5.5 13.5V20h13v-6.5"/><path d="M9.5 20v-4h5v4" class="acc"/>',
+'/paypal-fee-calculator/':'<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18"/><path d="M7 15.5h4" class="acc"/>',
+'/markup-calculator/':'<path d="M4 20L20 4"/><circle cx="7" cy="7" r="3"/><circle cx="17" cy="17" r="3"/>',
+'/profit-margin-calculator/':'<path d="M12 3v9l7.5 4.5A9 9 0 1 1 12 3z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z" class="acc"/>',
+'/break-even-calculator/':'<path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7L2.8 13a3.6 3.6 0 0 0 4.4 0z"/><path d="M19 7l-2.2 6a3.6 3.6 0 0 0 4.4 0z"/>',
+};
 const { links } = Astro.props;
+const cats = {'/ebay-fee-calculator/':'Marketplace','/etsy-fee-calculator/':'Marketplace','/paypal-fee-calculator/':'Payments','/markup-calculator/':'Pricing','/profit-margin-calculator/':'Pricing','/break-even-calculator/':'Pricing'};
 ---
 <h2>Related calculators</h2>
-<div class="cards">{links.map(([href,t,d]) => <a class="card" href={href}><h3>{t}</h3><p>{d}</p></a>)}</div>
+<div class="cards">{links.map(([href,t,d]) => <a class="card" href={href}><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true" set:html={icons[href]}></svg></span><span class="cat">{cats[href]||'Calculator'}</span><h3>{t}</h3><p>{d}</p></a>)}</div>

@@ -16,6 +16,7 @@ const jsonLd = [{"@context":"https://schema.org","@type":"WebApplication","name"
 <h1>Profit Margin Calculator</h1>
 <p class="lede">Margin is the percentage of each sale you actually keep — so it must be calculated <em>after</em> the marketplace or payment provider takes its cut. This calculator shows gross margin, fee-aware net margin, and the price required to hit your target.</p>
 <div class="calc" aria-label="Profit margin calculator">
+<div class="kpi-row" aria-hidden="true"><div class="kpi main"><span>Net profit after fees</span><b data-mirror="rNet">—</b></div><div class="kpi"><span>Selling fees</span><b data-mirror="rFee">—</b></div><div class="kpi"><span>Net margin</span><b data-mirror="rNetMargin">—</b></div></div>
 <div class="grid">
 <div><label for="price">Selling price ($)</label><input id="price" type="number" inputmode="decimal" min="0" step="0.01" value="100"></div>
 <div><label for="cost">Cost ($)</label><input id="cost" type="number" inputmode="decimal" min="0" step="0.01" value="60"></div>
@@ -30,7 +31,7 @@ const jsonLd = [{"@context":"https://schema.org","@type":"WebApplication","name"
 <tr class="total"><td>Net profit after fees</td><td id="rNet">—</td></tr>
 <tr><td>Net margin after fees</td><td id="rNetMargin">—</td></tr>
 <tr><td>Price needed for target net margin</td><td id="rTargetPrice">—</td></tr>
-</table></div>
+</table><p class="interpret" id="interpret" aria-live="polite"></p><h3 class="wtg">Where the money goes</h3><div class="calc-bar" data-bar-fee="rFee" data-bar-base="rProfit" aria-hidden="true"><span class="kept"></span><span class="fees"></span></div><p class="bar-cap">Gold = selling fees taken out of gross profit. Green = net profit left after fees (none when fees exceed gross profit).</p></div>
 </div>
 <h2>The formulas</h2>
 <p class="formula">Gross margin = (price − cost) ÷ price × 100<br>Net margin = gross margin − fee%<br>Required price = cost ÷ (1 − target margin% − fee%)</p>
@@ -45,15 +46,20 @@ const jsonLd = [{"@context":"https://schema.org","@type":"WebApplication","name"
 import { marginCalc } from '../lib/calc.mjs';
 const $ = id => document.getElementById(id);
 const num = id => Math.max(0, parseFloat($(id).value) || 0);
-const fmt = n => isFinite(n) ? '$' + n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}) : 'Not possible';
+const fmt = n => isFinite(n) ? (n<0?'-$':'$') + Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}) : 'Not possible';
 function calc(){
   const r = marginCalc({price:num('price'),cost:num('cost'),feePct:num('feePct'),targetMarginPct:num('target')});
   $('rProfit').textContent=fmt(r.profit); $('rMargin').textContent=r.marginPct.toFixed(2)+'%';
   $('rMarkup').textContent=r.markupPct.toFixed(2)+'%'; $('rFee').textContent=fmt(r.fee);
   $('rNet').textContent=fmt(r.netProfit); $('rNetMargin').textContent=r.netMarginPct.toFixed(2)+'%';
   $('rTargetPrice').textContent=fmt(r.priceForTarget);
+  const ip=$('interpret'); ip.classList.toggle('neg',r.netProfit<0);
+  ip.textContent = num('price')<=0 ? 'Enter a selling price and cost to see your margin after fees.'
+    : r.netProfit<0 ? 'After fees you lose '+fmt(Math.abs(r.netProfit))+' per sale — the price needed for your target margin is '+fmt(r.priceForTarget)+'.'
+    : 'You keep '+fmt(r.netProfit)+' of each '+fmt(num('price'))+' sale after fees — a '+r.netMarginPct.toFixed(1)+'% net margin.';
 }
 document.querySelectorAll('input').forEach(el=>el.addEventListener('input',calc));
 calc();
 </script>
+<div class="sticky-result" aria-hidden="true"><span>Net profit</span><b data-mirror="rNet">—</b></div>
 </BaseLayout>

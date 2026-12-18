@@ -57,3 +57,52 @@ eq(insertionMonthlyCost({paidListings:1, feePerListing:0.35}),0.35,'insertion 1 
 eq(insertionMonthlyCost({paidListings:10, feePerListing:0.35}),3.50,'insertion 10 listings');
 eq(insertionMonthlyCost({paidListings:100, feePerListing:0.35}),35.00,'insertion 100 listings');
 console.log(`Insertion tests passed. Total assertions: ${n}`);
+
+// --- Phase 5 QA regressions: breakdown accuracy (remaining revenue != profit), negative/zero ---
+const qaEbay = ebayProfit({price:100,itemCost:55,pct:13.6,cap:7500,pctAbove:2.35,perOrder:0.40,perOrderSmall:0.30,smallThreshold:10});
+eq(qaEbay.totalFees,14.00,'qa ebay fees $100');
+eq(qaEbay.netProfit,31.00,'qa ebay profit = sale - fees - cost');
+eq(money(qaEbay.total-qaEbay.totalFees),86.00,'qa remaining after fees is 86, not profit');
+const qaLoss = ebayProfit({price:100,itemCost:95,pct:13.6,cap:7500,pctAbove:2.35,perOrder:0.40,perOrderSmall:0.30,smallThreshold:10});
+eq(qaLoss.netProfit,-9.00,'qa negative profit preserved');
+eq(qaLoss.marginPct,-9,'qa negative margin');
+const qaZero = ebayProfit({price:0,itemCost:0,pct:13.6,cap:7500,pctAbove:2.35,perOrder:0.40,perOrderSmall:0.30,smallThreshold:10});
+eq(qaZero.marginPct,0,'qa zero price margin no NaN');
+eq(marginCalc({price:100,cost:55,feePct:14}).netProfit,31,'qa margin net after fees');
+eq(marginCalc({price:100,cost:90,feePct:14}).netProfit,-4,'qa margin negative net');
+eq(markupCalc({cost:55,markupPct:81.8181818,feePct:14}).netProfit,31,'qa markup net approx');
+console.log(`Phase 5 QA regressions passed. Total assertions: ${n}`);
+
+// --- eBay store helper regression: hint must match selected store + category ---
+import { ebayRateFor, ebayStoreHint } from '../src/lib/fees.mjs';
+eq(ebayRateFor('most','none').pct,13.6,'no-store most 13.6');
+eq(ebayRateFor('most','none').cap,7500,'no-store cap 7500');
+eq(ebayRateFor('most','basic').pct,12.7,'basic most 12.7');
+eq(ebayRateFor('most','basic').cap,2500,'basic cap 2500');
+eq(ebayRateFor('media','basic').pct,15.3,'basic media 15.3');
+eq(ebayRateFor('cards','basic').pct,12.35,'basic cards 12.35');
+eq(ebayRateFor('cards','none').pct,13.25,'no-store cards 13.25');
+eq(ebayRateFor('guitars','basic').pct,6.7,'basic guitars 6.7');
+eq(ebayRateFor('guitars','basic').cap,2500,'basic guitars cap 2500');
+if(!ebayStoreHint('most','none').startsWith('No store: 13.6%')) throw new Error('hint no-store mismatch: '+ebayStoreHint('most','none')); n++;
+if(ebayStoreHint('most','none').includes('12.7%')) throw new Error('hint shows basic rate under no store'); n++;
+if(!ebayStoreHint('most','basic').startsWith('Basic store or above: 12.7%')) throw new Error('hint basic mismatch'); n++;
+if(!ebayStoreHint('cards','basic').includes('12.35%')) throw new Error('hint cards basic mismatch'); n++;
+if(!ebayStoreHint('most','none',10).includes('Manual override active: using 10%')) throw new Error('hint override missing'); n++;
+console.log(`eBay store hint regressions passed. Total assertions: ${n}`);
+
+// --- eBay dropdown consistency: option labels must match store tier + applied rate ---
+import { ebayCategoryLabel } from '../src/lib/fees.mjs';
+const labelCases = [
+  ['most','none','Most categories — 13.6%'], ['media','none','Books, Movies & Music — 15.3%'],
+  ['cards','none','Trading Cards — 13.25%'], ['guitars','none','Guitars & Basses — 6.7%'],
+  ['most','basic','Most categories — 12.7%'], ['media','basic','Books, Movies & Music — 15.3%'],
+  ['cards','basic','Trading Cards — 12.35%'], ['guitars','basic','Guitars & Basses — 6.7%'],
+];
+for (const [cat, store, expected] of labelCases) {
+  if (ebayCategoryLabel(cat, store) !== expected) throw new Error(`label ${cat}/${store}: ${ebayCategoryLabel(cat, store)} != ${expected}`); n++;
+  if (!ebayCategoryLabel(cat, store).endsWith(ebayRateFor(cat, store).pct + '%')) throw new Error(`label/rate mismatch ${cat}/${store}`); n++;
+}
+if (ebayCategoryLabel('most','basic').includes('13.6')) throw new Error('dropdown shows 13.6% under Basic store'); n++;
+if (ebayCategoryLabel('cards','basic').includes('13.25')) throw new Error('dropdown shows 13.25% under Basic store'); n++;
+console.log(`eBay dropdown consistency regressions passed. Total assertions: ${n}`);

@@ -3,17 +3,19 @@
 // Etsy: https://help.etsy.com/hc/en-us/articles/115014483627-What-are-the-Fees-and-Taxes-for-Selling-on-Etsy
 // PayPal: https://www.paypal.com/us/business/fees
 // Stripe: https://stripe.com/payments/pricing
-// Notes: eBay store rate 12.7% applies to most categories (Basic+), cap $2,500; category rates vary.
+// Notes: eBay Basic+ store rates verified 2026-12-18 on official Store selling fees page
+// (https://www.ebay.com/help/selling/getting-paid/getting-paid?id=4809): most 12.7%,
+// media 15.3%, trading cards 12.35%, guitars 6.7%, all cap $2,500 then 2.35%.
 // Etsy Offsite Ads: 15% if shop made <$10k in 365 days, 12% if >=$10k, capped $100/order.
 // PayPal Goods & Services 2.99% flat (no fixed fee) per PayPal merchant fees table.
 // Rates change: every calculator exposes editable rate inputs.
 export const FEES_CHECKED = '2026-12-18';
 export const EBAY = {
   categories: [
-    { id:'most', label:'Most categories', pct:13.6, cap:7500, pctAbove:2.35 },
-    { id:'media', label:'Books, Movies & Music', pct:15.3, cap:7500, pctAbove:2.35 },
-    { id:'cards', label:'Trading Cards', pct:13.25, cap:7500, pctAbove:2.35 },
-    { id:'guitars', label:'Guitars & Basses', pct:6.7, cap:7500, pctAbove:2.35 },
+    { id:'most', label:'Most categories', pct:13.6, cap:7500, storePct:12.7, storeCap:2500, pctAbove:2.35 },
+    { id:'media', label:'Books, Movies & Music', pct:15.3, cap:7500, storePct:15.3, storeCap:2500, pctAbove:2.35 },
+    { id:'cards', label:'Trading Cards', pct:13.25, cap:7500, storePct:12.35, storeCap:2500, pctAbove:2.35 },
+    { id:'guitars', label:'Guitars & Basses', pct:6.7, cap:7500, storePct:6.7, storeCap:2500, pctAbove:2.35 },
   ],
   storePct: 12.7, storeCap: 2500, pctAbove: 2.35,
   perOrder: 0.40, perOrderSmall: 0.30, smallThreshold: 10,
@@ -26,3 +28,27 @@ export const PAYPAL = [
   { id:'gs', label:'Goods & Services', pct:2.99, fixed:0 },
 ];
 export const STRIPE = { pct:2.9, fixed:0.30 };
+
+// Applicable eBay rate for a category + store selection.
+export function ebayRateFor(categoryId, store) {
+  const c = EBAY.categories.find(x => x.id === categoryId) || EBAY.categories[0];
+  const basic = store === 'basic';
+  return { category: c, pct: basic ? c.storePct : c.pct, cap: basic ? c.storeCap : c.cap, pctAbove: c.pctAbove };
+}
+// Category dropdown label; percentage must reflect the selected store tier
+// (regression: labels stayed at no-store rates under Basic store). Always the
+// default category rate — never a manual override value.
+export function ebayCategoryLabel(categoryId, store) {
+  const r = ebayRateFor(categoryId, store);
+  return `${r.category.label} — ${r.pct}%`;
+}
+// Helper text under the store select; must always match the selection (regression: it
+// previously showed the Basic-store 12.7% while "No store" was selected).
+export function ebayStoreHint(categoryId, store, overridePct = null) {
+  const r = ebayRateFor(categoryId, store);
+  const who = store === 'basic' ? 'Basic store or above' : 'No store';
+  const base = `${who}: ${r.pct}% for ${r.category.label.toLowerCase()} (up to $${r.cap.toLocaleString('en-US')}, then ${r.pctAbove}%).`;
+  return (overridePct !== null && overridePct !== r.pct)
+    ? `${base} Manual override active: using ${overridePct}%.`
+    : base;
+}
