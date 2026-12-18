@@ -53,17 +53,76 @@ const cards = [
 {cards.map(([href,cat,t,d,icon]) => <a class="card" href={href} data-cat={cat}><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true" set:html={icon}></svg></span><span class="cat">{cat}</span><h3>{t}</h3><p>{d}</p><span class="go">Open calculator →</span></a>)}
 </div>
 </section>
-<section id="how-it-works">
+<section id="how-it-works" class="hiw">
+<div class="hiw-grid">
+<div>
 <p class="eyebrow">How it works</p>
-<h2 style="margin-top:0">From fee table to true profit</h2>
-<div class="steps">
-<div class="step"><span class="n">1</span><h3>Enter your real numbers</h3><p>Price, shipping, item cost and your category or account rate. Every fee rate is an editable input, so your exact tier or country still works.</p></div>
-<div class="step"><span class="n">2</span><h3>See every fee itemised</h3><p>Final value, per-order, listing, processing and ad fees are shown as separate lines — including fees charged on shipping and tax.</p></div>
-<div class="step"><span class="n">3</span><h3>Model the whole month</h3><p>Monthly shop models amortise store subscriptions, listing renewals and insertion fees, so you can test whether a subscription pays for itself.</p></div>
+<h2 style="margin-top:0">How MarginPine Works</h2>
+<div class="hiw-steps" role="tablist" aria-label="How MarginPine works steps">
+<button type="button" class="hiw-step" role="tab" id="hiw-tab-0" aria-selected="true" aria-controls="hiw-panel" data-step="0"><span class="hiw-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.5 7.5h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 15.5h.01M12 15.5h.01M15.5 15.5h.01"/></svg></span><span><strong>1. Enter your numbers</strong><small>Price, item cost, shipping and your category or account rate. Every fee rate stays editable.</small></span></button>
+<button type="button" class="hiw-step" role="tab" id="hiw-tab-1" aria-selected="false" aria-controls="hiw-panel" data-step="1" tabindex="-1"><span class="hiw-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></span><span><strong>2. Understand your fees</strong><small>Final value, per-order, listing and processing fees itemised — including fees on shipping.</small></span></button>
+<button type="button" class="hiw-step" role="tab" id="hiw-tab-2" aria-selected="false" aria-controls="hiw-panel" data-step="2" tabindex="-1"><span class="hiw-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M15 9.2c-.7-1-1.8-1.4-3-1.4-1.7 0-3 .9-3 2.2 0 3 6 1.6 6 4 0 1.3-1.3 2.2-3 2.2-1.3 0-2.4-.5-3.1-1.5"/></svg></span><span><strong>3. Discover your real profit</strong><small>Net profit and margin after every fee, plus monthly models for store subscriptions.</small></span></button>
 </div>
-<p>Most fee calculators answer one question: "what is the fee on this sale?" That is only half the picture. A store subscription that looks expensive can pay for itself through lower final value fees; a healthy 50% markup can shrink to a thin margin once a marketplace takes its percentage; and the price you need to charge to actually receive $100 through PayPal is not $100 plus the fee on $100. Each MarginPine tool is built around those second-order questions. Calculations run entirely in your browser; nothing you type is sent anywhere.</p>
-<p>Selling on eBay? Start with the <a href="/ebay-fee-calculator/">eBay fee calculator</a>, then check the same item on the <a href="/etsy-fee-calculator/">Etsy fee calculator</a> to compare channels. Invoicing clients directly? The <a href="/paypal-fee-calculator/">PayPal fee calculator</a> shows your net and what to charge. Setting prices from scratch? Work from cost with the <a href="/markup-calculator/">markup calculator</a>, sanity-check with the <a href="/profit-margin-calculator/">profit margin calculator</a>, confirm volume with the <a href="/break-even-calculator/">break-even calculator</a>, test sale pricing with the <a href="/discount-calculator/">discount calculator</a>, price in-person payments with the <a href="/square-fee-calculator/">Square fee calculator</a>, and set ad targets with the <a href="/break-even-roas-calculator/">break-even ROAS calculator</a>.</p>
+</div>
+<div class="hiw-panel" id="hiw-panel" role="tabpanel" aria-labelledby="hiw-tab-0">
+<p class="hiw-panel-head">Example: one eBay sale</p>
+<div class="hiw-row" data-seg="price"><span>Selling price</span><b>$100.00</b></div>
+<div class="hiw-row" data-seg="cost"><span>Product cost</span><b>−$55.00</b></div>
+<div class="hiw-row" data-seg="fees"><span>eBay fees <small>13.6% + $0.40</small></span><b>−$14.00</b></div>
+<div class="hiw-bar" aria-hidden="true"><span class="hb-cost"></span><span class="hb-fees"></span><span class="hb-profit"></span></div>
+<div class="hiw-legend"><span><i style="background:#9DB8A8"></i>Cost 55%</span><span><i style="background:#B7791F"></i>Fees 14%</span><span><i style="background:#146C43"></i>Profit 31%</span></div>
+<div class="hiw-summary" data-seg="profit"><span>Net profit</span><b>$31.00</b><small>31.0% net margin</small></div>
+<p class="hiw-note" id="hiwNote" aria-live="polite">Start with your selling price and what the item cost you.</p>
+<a class="btn btn-primary hiw-cta" href="/ebay-fee-calculator/">Open the eBay Fee Calculator →</a>
+</div>
+</div>
+<p class="hiw-seo">Most fee calculators only answer “what is the fee on this sale?” MarginPine also answers the second-order questions: whether a store subscription pays for itself, how a 50% markup shrinks after marketplace fees, and what to charge to actually receive $100. Calculations run entirely in your browser; nothing you type is sent anywhere.</p>
+<div class="hiw-links">
+<div><h3>Marketplace</h3><a href="/ebay-fee-calculator/">eBay Fee Calculator</a><a href="/etsy-fee-calculator/">Etsy Fee Calculator</a></div>
+<div><h3>Payments</h3><a href="/paypal-fee-calculator/">PayPal Fee Calculator</a><a href="/square-fee-calculator/">Square Fee Calculator</a></div>
+<div><h3>Pricing</h3><a href="/markup-calculator/">Markup Calculator</a><a href="/profit-margin-calculator/">Profit Margin Calculator</a><a href="/break-even-calculator/">Break-even Calculator</a><a href="/discount-calculator/">Discount Calculator</a><a href="/break-even-roas-calculator/">Break-even ROAS Calculator</a></div>
+</div>
 </section>
+<style>
+.hiw{background:#F3F8F5;border:1px solid #DCE8DF;border-radius:8px;padding:36px;margin:8px 0}
+.hiw-grid{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start}
+.hiw-steps{display:flex;flex-direction:column;position:relative}
+.hiw-steps::before{content:"";position:absolute;left:23px;top:28px;bottom:28px;width:2px;background:#C9DCD0}
+.hiw-step{display:flex;gap:16px;text-align:left;background:none;border:0;border-left:3px solid transparent;padding:16px 14px;cursor:pointer;font:inherit;position:relative;border-radius:0 6px 6px 0;transition:background .2s,border-color .2s}
+.hiw-step:hover{background:#EAF3ED}
+.hiw-step[aria-selected="true"]{background:#fff;border-left-color:#C08A2D}
+.hiw-step:focus-visible{outline:3px solid #C08A2D;outline-offset:2px}
+.hiw-ic{flex:0 0 48px;width:48px;height:48px;border-radius:50%;background:#fff;border:1px solid #C9DCD0;display:grid;place-items:center;z-index:1}
+.hiw-ic svg{width:24px;height:24px;fill:none;stroke:#0B3D2E;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.hiw-step strong{display:block;font-size:1.05rem;color:#0B3D2E;margin-bottom:4px}
+.hiw-step small{color:#374151;line-height:1.55;font-size:.95rem}
+.hiw-panel{background:#fff;border:1px solid #DCE8DF;border-radius:8px;padding:26px}
+.hiw-panel-head{font-weight:600;color:#0B3D2E;margin:0 0 14px}
+.hiw-row{display:flex;justify-content:space-between;padding:9px 10px;border-radius:4px;transition:background .25s,opacity .25s}
+.hiw-row b,.hiw-summary b{font-family:Inter,system-ui,sans-serif;font-weight:600;font-variant-numeric:tabular-nums}
+.hiw-row small{color:#4B5563}
+.hiw-row.on{background:#F3F8F5}
+.hiw-row.dim{opacity:.75;color:#1F2937}
+.hiw-bar{display:flex;height:16px;border-radius:3px;overflow:hidden;margin:16px 0 8px}
+.hiw-bar span{transition:opacity .3s}
+.hb-cost{width:55%;background:#9DB8A8}.hb-fees{width:14%;background:#B7791F}.hb-profit{width:31%;background:#146C43}
+.hiw-bar span.dim{opacity:.25}
+.hiw-legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.85rem;color:#374151}
+.hiw-legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+.hiw-summary{background:#0B3D2E;color:#fff;border-radius:6px;padding:18px 20px;margin:18px 0;display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:14px;transition:box-shadow .25s}
+.hiw-summary.on{box-shadow:0 0 0 3px #C08A2D}
+.hiw-summary span{font-weight:600}
+.hiw-summary b{font-size:1.9rem;line-height:1.1;white-space:nowrap;text-align:right}
+.hiw-summary small{color:#D7E8DC;grid-column:2;text-align:right;white-space:nowrap;margin-top:2px}
+.hiw-note{color:#374151;min-height:1.5em}
+.hiw-cta{display:inline-block;margin-top:6px}
+.hiw-seo{color:#374151;line-height:1.7;margin:28px 0 20px}
+.hiw-links{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;border-top:1px solid #DCE8DF;padding-top:20px}
+.hiw-links h3{font-size:.85rem;text-transform:uppercase;letter-spacing:.06em;color:#0B3D2E;margin:0 0 10px}
+.hiw-links a{display:block;padding:5px 0;font-weight:500}
+@media(max-width:860px){.hiw-summary{padding:16px}.hiw-summary b{font-size:1.75rem}.hiw{padding:24px 18px}.hiw-grid{grid-template-columns:1fr;gap:24px}.hiw-links{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){.hiw-step,.hiw-row,.hiw-bar span,.hiw-summary{transition:none}}
+</style>
 <section id="fee-sources">
 <p class="eyebrow">Fee sources</p>
 <h2 style="margin-top:0">Official sources, checked {FEES_CHECKED}</h2>
@@ -107,5 +166,29 @@ document.querySelectorAll('.filters button').forEach(btn=>btn.addEventListener('
  const f=btn.dataset.filter;
  document.querySelectorAll('.card[data-cat]').forEach(c=>{c.hidden=f!=='All'&&c.dataset.cat!==f;});
 }));
+
+const hiwNotes=['Start with your selling price and what the item cost you.','eBay takes 13.6% of the total sale plus $0.40 per order — $14.00 here.','After cost and fees you keep $31.00 — a 31.0% net margin.'];
+const hiwSegs=[['price','cost'],['fees'],['profit']];
+const hiwTabs=[...document.querySelectorAll('.hiw-step')];
+function hiwSelect(i,focus=false,scroll=false){
+ hiwTabs.forEach((t,j)=>{t.setAttribute('aria-selected',String(j===i));t.tabIndex=j===i?0:-1;});
+ document.getElementById('hiw-panel').setAttribute('aria-labelledby','hiw-tab-'+i);
+ document.getElementById('hiwNote').textContent=hiwNotes[i];
+ document.querySelectorAll('.hiw-row,.hiw-summary').forEach(r=>{const on=hiwSegs[i].includes(r.dataset.seg);r.classList.toggle('on',on);r.classList.toggle('dim',!on&&r.classList.contains('hiw-row'));});
+ document.querySelectorAll('.hiw-bar span').forEach(b=>{const seg=b.className.replace('hb-','').replace(' dim','');b.classList.toggle('dim',!hiwSegs[i].includes(seg)&&!(i===0&&seg==='cost'));});
+ if(focus)hiwTabs[i].focus();
+ if(scroll&&window.innerWidth<=860){const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;document.getElementById('hiw-panel').scrollIntoView({behavior:reduce?'auto':'smooth',block:'nearest'});}
+}
+hiwTabs.forEach((t,i)=>{
+ t.addEventListener('click',()=>hiwSelect(i,false,true));
+ t.addEventListener('keydown',e=>{
+  if(e.key==='ArrowDown'||e.key==='ArrowRight'){e.preventDefault();hiwSelect((i+1)%3,true,true);}
+  else if(e.key==='ArrowUp'||e.key==='ArrowLeft'){e.preventDefault();hiwSelect((i+2)%3,true,true);}
+  else if(e.key==='Home'){e.preventDefault();hiwSelect(0,true,true);}
+  else if(e.key==='End'){e.preventDefault();hiwSelect(2,true,true);}
+  else if(e.key==='Enter'||e.key===' '){e.preventDefault();hiwSelect(i,false,true);}
+ });
+});
+hiwSelect(0);
 </script>
 </BaseLayout>
