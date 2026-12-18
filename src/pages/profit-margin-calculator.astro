@@ -10,7 +10,7 @@ const faqs = [
 const jsonLd = [{"@context":"https://schema.org","@type":"WebApplication","name":"Profit Margin Calculator","url":"https://marginpine.com/profit-margin-calculator/","applicationCategory":"BusinessApplication","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},
 {"@context":"https://schema.org","@type":"FAQPage","mainEntity":faqs.map(([q,a])=>({"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}}))}];
 ---
-<BaseLayout title="Profit Margin Calculator — Fee-Aware Net Margin & Target Price | MarginPine"
+<BaseLayout title="Fee-Aware Profit Margin Calculator | MarginPine"
  description="Calculate gross and fee-aware net profit margin, the equivalent markup, and the exact price needed to hit a target margin after marketplace fees."
  path="/profit-margin-calculator/" jsonLd={jsonLd}>
 <h1>Profit Margin Calculator</h1>

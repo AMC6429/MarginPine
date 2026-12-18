@@ -10,7 +10,7 @@ const faqs = [
 const jsonLd = [{"@context":"https://schema.org","@type":"WebApplication","name":"Break-even Calculator","url":"https://marginpine.com/break-even-calculator/","applicationCategory":"BusinessApplication","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},
 {"@context":"https://schema.org","@type":"FAQPage","mainEntity":faqs.map(([q,a])=>({"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}}))}];
 ---
-<BaseLayout title="Break-even Calculator — Units, Revenue & Margin of Safety | MarginPine"
+<BaseLayout title="Break-even Calculator: Units & Revenue | MarginPine"
  description="Calculate break-even units and revenue, contribution margin, margin of safety and units needed for a target profit. Built for online sellers' cost structures."
  path="/break-even-calculator/" jsonLd={jsonLd}>
 <h1>Break-even Calculator</h1>

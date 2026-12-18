@@ -1,0 +1,48 @@
+---
+import BaseLayout from './BaseLayout.astro';
+const { title, description, path, heading, published = '2026-12-18', updated = '2026-12-18' } = Astro.props;
+const canonical = new URL(path, 'https://marginpine.com').href;
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: heading,
+    description,
+    datePublished: published,
+    dateModified: updated,
+    mainEntityOfPage: canonical,
+    author: { '@type': 'Organization', name: 'MarginPine', url: 'https://marginpine.com/' },
+    publisher: { '@type': 'Organization', name: 'MarginPine', url: 'https://marginpine.com/' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://marginpine.com/' },
+      { '@type': 'ListItem', position: 2, name: 'Guides', item: 'https://marginpine.com/guides/' },
+      { '@type': 'ListItem', position: 3, name: heading, item: canonical },
+    ],
+  },
+];
+const fmt = (d) => new Date(d + 'T00:00:00Z').toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+---
+<BaseLayout title={title} description={description} path={path} jsonLd={jsonLd}>
+<article class="guide">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> <span aria-hidden="true">›</span> <a href="/guides/">Guides</a> <span aria-hidden="true">›</span> <span aria-current="page">{heading}</span></nav>
+<h1>{heading}</h1>
+<p class="dates">Published <time datetime={published}>{fmt(published)}</time> · Last updated <time datetime={updated}>{fmt(updated)}</time> · Fee rates checked against official sources on {fmt(updated)}</p>
+<slot />
+</article>
+</BaseLayout>
+<style is:global>
+.guide{max-width:760px}
+.guide .crumbs{font-size:.9rem;color:var(--muted);margin-bottom:10px}
+.guide .dates{color:var(--muted);font-size:.92rem;border-bottom:1px solid var(--line);padding-bottom:14px}
+.guide p,.guide li{font-size:1.02rem}
+.guide .callout{background:var(--pine-50);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:12px;padding:16px 18px;margin:20px 0}
+.guide .callout p{margin:0}
+.guide .table-wrap{overflow-x:auto;margin:16px 0}
+.guide .sources{font-size:.92rem;color:var(--muted)}
+.guide .cta{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;margin:28px 0}
+.guide .cta h2{margin-top:0}
+</style>

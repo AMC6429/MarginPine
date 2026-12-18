@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+<rect width="1200" height="630" fill="#0B3D2E"/>
+<rect x="0" y="606" width="1200" height="24" fill="#C08A2D"/>
+<g transform="translate(96,150) scale(4.6)">
+<path d="M32 2 L46 17 H18 Z" fill="#C08A2D"/>
+<path d="M32 16 L54 36 L54 46 L32 28 L10 46 L10 36 Z" fill="#FFFFFF"/>
+<path d="M32 32 L56 52 L56 62 L38 47 L38 62 L26 62 L26 47 L8 62 L8 52 Z" fill="#FFFFFF"/>
+</g>
+<text x="430" y="285" font-family="Inter, Arial, sans-serif" font-size="104" font-weight="800" letter-spacing="-3" fill="#FFFFFF">Margin<tspan fill="#C08A2D">Pine</tspan></text>
+<text x="436" y="360" font-family="Inter, Arial, sans-serif" font-size="40" fill="#DCE5DF">Know your profit before you list.</text>
+<text x="436" y="425" font-family="Inter, Arial, sans-serif" font-size="30" fill="#9DB8AA">eBay · Etsy · PayPal · Stripe · Margin calculators</text>
+</svg>

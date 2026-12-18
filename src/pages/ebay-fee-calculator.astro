@@ -11,7 +11,7 @@ const faqs = [
 const jsonLd = [{"@context":"https://schema.org","@type":"WebApplication","name":"eBay Fee & Profit Calculator","url":"https://marginpine.com/ebay-fee-calculator/","applicationCategory":"BusinessApplication","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},
 {"@context":"https://schema.org","@type":"FAQPage","mainEntity":faqs.map(([q,a])=>({"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}}))}];
 ---
-<BaseLayout title="eBay Fee Calculator — Fees, Profit & Monthly Shop Model | MarginPine"
+<BaseLayout title="eBay Fee Calculator: Fees & Profit | MarginPine"
  description="Calculate eBay final value fees by category, store vs no-store rates, promoted listing costs and true monthly profit. Fee table checked Dec 18, 2026."
  path="/ebay-fee-calculator/" jsonLd={jsonLd}>
 <h1>eBay Fee &amp; Profit Calculator</h1>

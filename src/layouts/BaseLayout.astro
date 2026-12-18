@@ -24,7 +24,14 @@ const calcName=calcNames[path]||'';
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
 <meta property="og:url" content={canonical} />
-<meta name="twitter:card" content="summary" />
+<meta property="og:image" content="https://marginpine.com/og-image.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="MarginPine — fee and profit calculators for sellers" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content="https://marginpine.com/og-image.png" />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <link rel="stylesheet" href="/fonts/inter.css" />
 {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
@@ -246,6 +253,7 @@ footer.site a:hover{color:#fff;text-decoration:underline}
 <nav class="tools" id="tool-nav" aria-label="Main navigation">
 <a href="/" aria-current={path==='/'?'page':undefined}>Home</a>
 <div class="nav-group"><button type="button" class:list={["nav-btn",{active:isCalc}]} aria-expanded="false" aria-haspopup="true">Calculators<span class="chev" aria-hidden="true">▾</span></button><div class="nav-menu">{groups.map(([g,links]) => <><span class="nav-menu-head">{g}</span>{links.map(([href,label]) => <a href={href} aria-current={path===href?'page':undefined}>{label}</a>)}</>)}</div></div>
+<a href="/guides/" aria-current={path.startsWith('/guides/')?'page':undefined}>Guides</a>
 <a href="/#how-it-works">How It Works</a>
 <a href="/#fee-sources">Fee Sources</a>
 </nav>
@@ -259,7 +267,7 @@ footer.site a:hover{color:#fff;text-decoration:underline}
 {tools.map(([href,label]) => <a href={href}>{label}</a>)}
 </nav></div>
 <div><h3>Company</h3><nav aria-label="Footer">
-<a href="/">Home</a><a href="/#how-it-works">How It Works</a><a href="/#fee-sources">Fee Sources</a><a href="/about/">About Us</a><a href="/contact/">Contact Us</a><a href="/privacy-policy/">Privacy Policy</a><a href="/terms/">Terms of Use</a><a href="/disclaimer/">Disclaimer</a><button type="button" class="cookie-settings" id="cookie-settings">Cookie Settings</button>
+<a href="/">Home</a><a href="/guides/">Guides</a><a href="/#how-it-works">How It Works</a><a href="/#fee-sources">Fee Sources</a><a href="/about/">About Us</a><a href="/contact/">Contact Us</a><a href="/privacy-policy/">Privacy Policy</a><a href="/terms/">Terms of Use</a><a href="/disclaimer/">Disclaimer</a><button type="button" class="cookie-settings" id="cookie-settings">Cookie Settings</button>
 </nav></div>
 </div>
 <div class="footer-base">

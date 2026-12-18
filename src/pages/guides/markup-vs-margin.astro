@@ -1,0 +1,46 @@
+---
+import GuideLayout from '../../layouts/GuideLayout.astro';
+---
+<GuideLayout
+  title="Markup vs Margin: The Difference That Costs Money | MarginPine"
+  description="Markup and margin measure the same profit against different bases. Conversion tables, the classic pricing mistake, and fee-aware pricing formulas with worked examples."
+  path="/guides/markup-vs-margin/"
+  heading="Markup vs Margin: The Difference That Costs Sellers Money">
+<p>Markup and margin describe the same profit, but divide it by different numbers — and confusing them is one of the most common pricing errors in small business. <strong>Markup</strong> is profit as a percentage of <em>cost</em>. <strong>Margin</strong> is profit as a percentage of <em>selling price</em>. Because price is always larger than cost, the margin percentage is always smaller than the markup percentage for the same sale.</p>
+<div class="callout"><p>Convert instantly with the <a href="/markup-calculator/">Markup Calculator</a> or work from a target margin with the <a href="/profit-margin-calculator/">Profit Margin Calculator</a> — both are fee-aware.</p></div>
+
+<h2>The classic mistake</h2>
+<p>You buy an item for $40 and want a 50% margin. Adding 50% to cost gives a price of $60 — but the profit of $20 is only <strong>33.3% of the $60 price</strong>, not 50%. To actually earn a 50% margin on a $40 cost, the price must be $80: profit $40, which is half the selling price. That is a 100% markup. Sellers who price by "adding my margin" systematically underprice, and the shortfall grows with the target margin.</p>
+
+<h2>Conversion tables</h2>
+<div class="table-wrap"><table class="plain">
+<thead><tr><th>Markup</th><th>Equals margin</th><th>Margin</th><th>Requires markup</th></tr></thead>
+<tbody>
+<tr><td>10%</td><td>9.09%</td><td>10%</td><td>11.11%</td></tr>
+<tr><td>25%</td><td>20%</td><td>20%</td><td>25%</td></tr>
+<tr><td>50%</td><td>33.33%</td><td>30%</td><td>42.86%</td></tr>
+<tr><td>100%</td><td>50%</td><td>40%</td><td>66.67%</td></tr>
+<tr><td>200%</td><td>66.67%</td><td>50%</td><td>100%</td></tr>
+</tbody></table></div>
+<p>The formulas are: <strong>margin = markup ÷ (100 + markup)</strong> and <strong>markup = margin ÷ (100 − margin)</strong>, using percentages. Note that margin can never reach 100% — profit cannot equal the whole price unless the product is free — while markup has no ceiling.</p>
+
+<h2>Fee-aware margin: where marketplaces bite</h2>
+<p>Marketplace and payment fees are charged on the selling price, so they come straight out of your margin. Take the $40-cost item priced for a 30% margin: price = $40 ÷ (1 − 0.30) = $57.14. Sell it on eBay in a standard category without a store and fees are 13.6% × $57.14 + $0.40 = $8.17. Profit falls to $57.14 − $40 − $8.17 = $8.97, a margin of just <strong>15.7%</strong> — barely half your target.</p>
+<p>To <em>keep</em> a 30% margin after those fees, the price must cover cost, fees and target profit together:</p>
+<div class="callout"><p><strong>Price = (cost + fixed fees) ÷ (1 − fee % − target margin %)</strong><br/>
+Here: ($40 + $0.40) ÷ (1 − 0.136 − 0.30) = $40.40 ÷ 0.564 ≈ <strong>$71.63</strong>, which yields $21.49 profit — exactly 30% of the price.</p></div>
+<p>The same logic applies on <a href="/guides/etsy-fees-explained/">Etsy</a> (9.5% percentage fees plus $0.45 fixed) and to <a href="/guides/paypal-vs-stripe-fees/">payment processing</a> on your own store. This is why our calculators ask for the fee rate alongside cost and target margin: a margin calculated before fees is a margin you will not actually receive.</p>
+
+<h2>Which one should you use?</h2>
+<ul>
+<li><strong>Margin</strong> is the right language for profitability: it tells you what share of every revenue dollar you keep, and it is how accountants and marketplaces report.</li>
+<li><strong>Markup</strong> is convenient at the buying desk: if your category reliably sells at twice cost, "100% markup" is a fast pricing rule — as long as you remember it means 50% margin before fees.</li>
+<li>Whichever you use, state the basis. A supplier quoting "40% margin" and a retailer hearing "40% markup" are $40 apart on every $100 of cost.</li>
+</ul>
+
+<div class="cta"><h2>Price with fees included</h2>
+<p>Use the <a href="/markup-calculator/">Markup Calculator</a> to convert between markup and margin, the <a href="/profit-margin-calculator/">Profit Margin Calculator</a> for fee-aware target pricing, and the <a href="/ebay-fee-calculator/">eBay</a> and <a href="/etsy-fee-calculator/">Etsy</a> calculators for marketplace-specific numbers.</p></div>
+
+<h2>Sources</h2>
+<p class="sources">Definitions follow standard accounting usage; marketplace fee rates in the examples were checked December 18, 2026 against <a href="https://www.ebay.com/sellercenter/selling/start-selling-on-ebay/seller-fees" rel="noopener">eBay's official seller fees</a> and <a href="https://help.etsy.com/hc/en-us/articles/115014483627-What-are-the-Fees-and-Taxes-for-Selling-on-Etsy" rel="noopener">Etsy's official fee page</a>. See our <a href="/guides/ebay-selling-fees/">eBay fees guide</a> for the full rate tables.</p>
+</GuideLayout>

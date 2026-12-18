@@ -10,7 +10,7 @@ const faqs = [
 const jsonLd = [{"@context":"https://schema.org","@type":"WebApplication","name":"Markup Calculator","url":"https://marginpine.com/markup-calculator/","applicationCategory":"BusinessApplication","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},
 {"@context":"https://schema.org","@type":"FAQPage","mainEntity":faqs.map(([q,a])=>({"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}}))}];
 ---
-<BaseLayout title="Markup Calculator — Price From Cost, Margin Conversion & Fees | MarginPine"
+<BaseLayout title="Markup Calculator: Price & Margin | MarginPine"
  description="Calculate selling price from cost and markup, convert markup to margin instantly, and see net profit after marketplace or payment fees."
  path="/markup-calculator/" jsonLd={jsonLd}>
 <h1>Markup Calculator</h1>

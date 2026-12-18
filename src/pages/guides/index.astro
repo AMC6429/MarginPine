@@ -1,0 +1,23 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+const guides = [
+  ['/guides/ebay-selling-fees/','eBay Fees Guide: What Sellers Actually Pay','Final value fees by category, the per-order fee, store subscription math, insertion fees, and a worked $100 example.','Marketplace'],
+  ['/guides/etsy-fees-explained/','Etsy Fees Explained: Transaction, Processing, Offsite Ads','The $0.20 listing fee, 6.5% transaction fee, payment processing, Offsite Ads, and how sales tax affects your fees.','Marketplace'],
+  ['/guides/paypal-vs-stripe-fees/','PayPal vs Stripe Fees: Which Costs Less?','Headline rates compared at $10, $50, $100 and $500, reverse-charge math, and why fixed fees punish small tickets.','Payments'],
+  ['/guides/markup-vs-margin/','Markup vs Margin: The Difference That Costs Sellers Money','Conversion tables, the classic pricing mistake, and fee-aware pricing that protects your target margin.','Pricing'],
+];
+const jsonLd = {
+  '@context':'https://schema.org','@type':'CollectionPage',
+  name:'MarginPine Guides', url:'https://marginpine.com/guides/',
+  description:'Original fee guides for online sellers, with rates verified against official platform sources.',
+};
+---
+<BaseLayout title="Seller Fee Guides — eBay, Etsy, PayPal, Stripe | MarginPine" description="Original guides to marketplace and payment fees for US sellers: eBay, Etsy, PayPal vs Stripe, and markup vs margin, with worked examples and official sources." path="/guides/" jsonLd={jsonLd}>
+<h1>Seller Fee Guides</h1>
+<p>Plain-language guides to what selling actually costs. Every fee rate is checked against the platform's official fee page, dated, and linked — and every guide connects to a free calculator so you can run your own numbers.</p>
+<div class="cards">
+{guides.map(([href,title,desc,cat]) => (
+  <a class="card" href={href}><span class="cat">{cat}</span><h3>{title}</h3><p>{desc}</p><span class="go">Read the guide →</span></a>
+))}
+</div>
+</BaseLayout>

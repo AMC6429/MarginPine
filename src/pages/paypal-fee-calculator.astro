@@ -11,7 +11,7 @@ const faqs = [
 const jsonLd = [{"@context":"https://schema.org","@type":"WebApplication","name":"PayPal Fee Calculator","url":"https://marginpine.com/paypal-fee-calculator/","applicationCategory":"BusinessApplication","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},
 {"@context":"https://schema.org","@type":"FAQPage","mainEntity":faqs.map(([q,a])=>({"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}}))}];
 ---
-<BaseLayout title="PayPal Fee Calculator — Net, Reverse Mode & Stripe Comparison | MarginPine"
+<BaseLayout title="PayPal Fee Calculator + Stripe Reverse | MarginPine"
  description="Calculate PayPal fees and what you receive, reverse-calculate what to charge to net your target, and compare Stripe side by side. Rates checked Dec 18, 2026."
  path="/paypal-fee-calculator/" jsonLd={jsonLd}>
 <h1>PayPal Fee Calculator</h1>

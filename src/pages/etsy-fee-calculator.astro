@@ -11,7 +11,7 @@ const faqs = [
 const jsonLd = [{"@context":"https://schema.org","@type":"WebApplication","name":"Etsy Fee & Profit Calculator","url":"https://marginpine.com/etsy-fee-calculator/","applicationCategory":"BusinessApplication","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},
 {"@context":"https://schema.org","@type":"FAQPage","mainEntity":faqs.map(([q,a])=>({"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}}))}];
 ---
-<BaseLayout title="Etsy Fee Calculator — Transaction, Processing & Monthly Profit | MarginPine"
+<BaseLayout title="Etsy Fee Calculator: Fees & Profit | MarginPine"
  description="Calculate Etsy listing, transaction and payment processing fees, offsite ads impact and monthly shop profit. Fee table checked Dec 18, 2026."
  path="/etsy-fee-calculator/" jsonLd={jsonLd}>
 <h1>Etsy Fee &amp; Profit Calculator</h1>
