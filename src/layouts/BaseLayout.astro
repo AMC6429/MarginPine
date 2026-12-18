@@ -234,12 +234,30 @@ footer.site a:hover{color:#fff;text-decoration:underline}
 .footer-base{border-top:1px solid rgba(255,255,255,.18);margin-top:34px;padding-top:20px;color:#A9C6B4}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.card,.calc-bar .kept,.calc-bar .fees,.nav-btn .chev{transition:none}.card:hover{transform:none}}
 
+
+.cards.guides-cards{grid-template-columns:1fr}
+@media(min-width:768px){.cards.guides-cards{grid-template-columns:1fr 1fr}}
+.guides-cards .card{display:flex;flex-direction:column}
+.guides-cards .card-actions{margin-top:auto;padding-top:16px}
+/* calculator CTA buttons (guides) */
+.cta-row{display:flex;flex-wrap:wrap;gap:12px;margin:22px 0}
+.cta-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:14px 26px;background:var(--pine-900);color:#fff;font-weight:750;font-size:1.02rem;line-height:1.25;text-decoration:none;border-radius:12px;border:2px solid var(--pine-900);transition:background .15s,border-color .15s,transform .15s;scroll-margin-bottom:220px}
+.cta-btn:hover{background:var(--pine-700);border-color:var(--pine-700);color:#fff;transform:translateY(-1px)}
+.cta-btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.cta-btn .arr{font-weight:800}
+.card-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.card-actions .read-btn{display:inline-flex;align-items:center;min-height:48px;padding:11px 18px;border:2px solid var(--pine-900);border-radius:11px;color:var(--pine-900);font-weight:750;font-size:.94rem;text-decoration:none;transition:background .15s,color .15s}
+.card-actions .read-btn:hover{background:var(--pine-50)}
+.card-actions .read-btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.card-actions .cta-btn{min-height:48px;padding:11px 18px;font-size:.94rem}
+@media(max-width:639px){.cta-row{flex-direction:column}.cta-btn{width:100%}.card-actions{flex-direction:column}.card-actions .read-btn{justify-content:center}}
+body:has(.consent:not([hidden])){padding-bottom:150px}
 /* consent banner */
-.consent{position:fixed;left:16px;right:16px;bottom:16px;z-index:80;max-width:560px;margin:0 auto;background:#fff;border:1px solid var(--line-strong);border-radius:var(--radius);box-shadow:0 12px 40px rgba(11,61,46,.18);padding:18px 20px}
+.consent{position:fixed;left:12px;right:12px;bottom:12px;z-index:80;max-width:560px;margin:0 auto;background:#fff;border:1px solid var(--line-strong);border-radius:var(--radius);box-shadow:0 12px 40px rgba(11,61,46,.18);padding:12px 14px}
 .consent[hidden]{display:none}
 @media(max-width:959px){body:has(.sticky-result) .consent{bottom:calc(79px + env(safe-area-inset-bottom))}}
-.consent p{margin:0 0 12px;font-size:.92rem;color:var(--muted)}
-.consent .row{display:flex;gap:10px;flex-wrap:wrap}
+.consent p{margin:0 0 10px;font-size:.86rem;line-height:1.4;color:var(--muted)}
+.consent .row{display:flex;gap:10px}.consent .row button{flex:1;min-height:44px}
 .consent button{font:inherit;font-weight:600;border-radius:10px;padding:10px 18px;cursor:pointer;border:1px solid var(--pine-800)}
 .consent .accept{background:var(--pine-800);color:#fff}
 .consent .decline{background:#fff;color:var(--pine-900)}
@@ -277,8 +295,8 @@ footer.site a:hover{color:#fff;text-decoration:underline}
 </div>
 </div></footer>
 <div class="consent" id="consent-banner" role="dialog" aria-label="Cookie consent" hidden>
-<p>We use Google Analytics cookies to understand how visitors use MarginPine — only if you accept. Calculator inputs are never collected. Advertising cookies are not used. See our <a href="/privacy-policy/">Privacy Policy</a>.</p>
-<div class="row"><button type="button" class="accept" id="consent-accept">Accept analytics</button><button type="button" class="decline" id="consent-decline">Decline</button></div>
+<p>Google Analytics cookies only if you accept. Calculator inputs are never collected. <a href="/privacy-policy/">Privacy Policy</a></p>
+<div class="row"><button type="button" class="accept" id="consent-accept">Accept</button><button type="button" class="decline" id="consent-decline">Decline</button></div>
 </div>
 
 <script>

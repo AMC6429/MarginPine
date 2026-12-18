@@ -7,7 +7,7 @@ import GuideLayout from '../../layouts/GuideLayout.astro';
   path="/guides/paypal-vs-stripe-fees/"
   heading="PayPal vs Stripe Fees: Which Costs Less?">
 <p>For US domestic payments, the headline rates are close but not identical. <strong>Stripe charges 2.9% + $0.30</strong> per successful card payment. PayPal's rate depends on how the customer pays: <strong>PayPal Checkout is 3.49% + $0.49</strong>, standard card payments through PayPal are <strong>2.99% + $0.49</strong>, and <strong>Goods &amp; Services payments are 2.99%</strong> with no fixed fee. Which one costs less depends on your average ticket size and which PayPal product your customers actually use.</p>
-<div class="callout"><p>Compare any amount — including what to charge to receive an exact target — with the <a href="/paypal-fee-calculator/">PayPal &amp; Stripe Fee Calculator</a>.</p></div>
+<div class="cta-row"><a class="cta-btn" href="/paypal-fee-calculator/">Compare Payment Fees <span class="arr" aria-hidden="true">→</span></a></div>
 
 <h2>Fees at four ticket sizes</h2>
 <div class="table-wrap"><table class="plain">
@@ -28,6 +28,8 @@ import GuideLayout from '../../layouts/GuideLayout.astro';
 <div class="callout"><p><strong>Charge = (target + fixed fee) ÷ (1 − percentage rate)</strong></p></div>
 <p>To receive exactly $100: charge <strong>$104.12</strong> via PayPal Checkout, <strong>$103.59</strong> via PayPal standard card, <strong>$103.08</strong> via Goods &amp; Services, or <strong>$103.30</strong> via Stripe. Note that simply adding the percentage on top ($100 × 1.0349 = $103.49) undercharges, because the fee is taken from the larger gross amount.</p>
 
+<div class="cta-row"><a class="cta-btn" href="/paypal-fee-calculator/">Compare Payment Fees <span class="arr" aria-hidden="true">→</span></a></div>
+
 <h2>Caveats before you choose</h2>
 <ul>
 <li><strong>International and currency conversion</strong> cost extra on both platforms, and the surcharges differ. If many customers pay from outside the US, compare the international rates on the official pricing pages, not just the domestic headline.</li>
@@ -37,7 +39,7 @@ import GuideLayout from '../../layouts/GuideLayout.astro';
 <p>The practical verdict: for card payments on your own checkout, Stripe's standard rate is cheaper than PayPal's equivalent. PayPal earns its premium when the PayPal button itself brings you customers who would not otherwise complete the purchase — a conversion question, not a fee question. Many sellers offer both and let the customer choose.</p>
 
 <div class="cta"><h2>Run your exact numbers</h2>
-<p>Use the <a href="/paypal-fee-calculator/">PayPal &amp; Stripe Fee Calculator</a> in forward or reverse mode, then fold the result into your pricing with the <a href="/markup-calculator/">Markup Calculator</a>.</p></div>
+<p>Use the <a href="/paypal-fee-calculator/">PayPal &amp; Stripe Fee Calculator</a> in forward or reverse mode, then fold the result into your pricing with the <a href="/markup-calculator/">Markup Calculator</a>.</p><div class="cta-row"><a class="cta-btn" href="/paypal-fee-calculator/">Compare Payment Fees <span class="arr" aria-hidden="true">→</span></a></div></div>
 
 <h2>Sources</h2>
 <p class="sources">Rates checked December 18, 2026 against official pricing pages: <a href="https://www.paypal.com/us/business/fees" rel="noopener">PayPal merchant fees</a> and <a href="https://stripe.com/payments/pricing" rel="noopener">Stripe pricing</a>. Confirm current rates for your account before pricing. MarginPine is independent and not affiliated with PayPal or Stripe.</p>

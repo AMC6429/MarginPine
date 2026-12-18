@@ -30,14 +30,18 @@ const fmt = (d) => new Date(d + 'T00:00:00Z').toLocaleDateString('en-US', { year
 <article class="guide">
 <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> <span aria-hidden="true">›</span> <a href="/guides/">Guides</a> <span aria-hidden="true">›</span> <span aria-current="page">{heading}</span></nav>
 <h1>{heading}</h1>
-<p class="dates">Published <time datetime={published}>{fmt(published)}</time> · Last updated <time datetime={updated}>{fmt(updated)}</time> · Fee rates checked against official sources on {fmt(updated)}</p>
+{published===updated
+  ? <p class="dates"><time datetime={published}>{fmt(published)}</time> · Fee rates checked against official sources</p>
+  : <p class="dates">Published <time datetime={published}>{fmt(published)}</time> · Updated <time datetime={updated}>{fmt(updated)}</time> · Fees checked</p>}
 <slot />
 </article>
 </BaseLayout>
 <style is:global>
 .guide{max-width:760px}
-.guide .crumbs{font-size:.9rem;color:var(--muted);margin-bottom:10px}
-.guide .dates{color:var(--muted);font-size:.92rem;border-bottom:1px solid var(--line);padding-bottom:14px}
+.guide .crumbs{font-size:.85rem;color:var(--muted);margin-bottom:6px}
+.guide .dates{color:var(--muted);font-size:.85rem;border-bottom:1px solid var(--line);padding-bottom:10px;margin:0 0 14px}
+.guide h1{margin:.1em 0 .25em}
+@media(max-width:639px){main:has(.guide){padding-top:16px}.guide h1{font-size:1.55rem}.guide .crumbs{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.guide .dates{font-size:.8rem;padding-bottom:8px;margin-bottom:10px}.guide p{font-size:.98rem}.guide .cta-row{margin:12px 0}}
 .guide p,.guide li{font-size:1.02rem}
 .guide .callout{background:var(--pine-50);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:12px;padding:16px 18px;margin:20px 0}
 .guide .callout p{margin:0}
