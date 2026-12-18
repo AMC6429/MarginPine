@@ -52,3 +52,30 @@ export function ebayStoreHint(categoryId, store, overridePct = null) {
     ? `${base} Manual override active: using ${overridePct}%.`
     : base;
 }
+
+// Square US rates verified 2026-12-18 on official Square fee calculator page:
+// https://squareup.com/us/en/payments/fee-calculator
+// Plans: Free $0/mo, Plus $49/mo, Premium $149/mo per location.
+// Online rate applies to card payments online or through an invoice.
+// Manual entry / card on file 3.5% + 15c on every plan. ACH invoice 1% ($1 min,
+// $10 cap on Plus/Premium, no cap shown on Free) — content only, not modelled.
+export const SQUARE_CHECKED = '2026-12-18';
+export const SQUARE = {
+  plans: [
+    { id:'free', label:'Square Free — $0/mo', monthly:0 },
+    { id:'plus', label:'Square Plus — $49/mo', monthly:49 },
+    { id:'premium', label:'Square Premium — $149/mo', monthly:149 },
+  ],
+  methods: [
+    { id:'inperson', label:'In person (tap, dip or swipe)', short:'In person', rates:{ free:{pct:2.6,fixed:0.15}, plus:{pct:2.5,fixed:0.15}, premium:{pct:2.4,fixed:0.15} } },
+    { id:'online', label:'Online payment', short:'Online', rates:{ free:{pct:3.3,fixed:0.30}, plus:{pct:2.9,fixed:0.30}, premium:{pct:2.9,fixed:0.30} } },
+    { id:'invoice', label:'Invoice (paid by card)', short:'Invoice (card)', rates:{ free:{pct:3.3,fixed:0.30}, plus:{pct:2.9,fixed:0.30}, premium:{pct:2.9,fixed:0.30} } },
+    { id:'api', label:'Online via Payments API', short:'Payments API', rates:{ free:{pct:2.9,fixed:0.30}, plus:{pct:2.9,fixed:0.30}, premium:{pct:2.9,fixed:0.30} } },
+    { id:'manual', label:'Manually entered / card on file', short:'Manual / card on file', rates:{ free:{pct:3.5,fixed:0.15}, plus:{pct:3.5,fixed:0.15}, premium:{pct:3.5,fixed:0.15} } },
+  ],
+};
+export function squareRateFor(planId, methodId) {
+  const plan = SQUARE.plans.find(p => p.id === planId) || SQUARE.plans[0];
+  const method = SQUARE.methods.find(m => m.id === methodId) || SQUARE.methods[0];
+  return { plan, method, ...method.rates[plan.id] };
+}

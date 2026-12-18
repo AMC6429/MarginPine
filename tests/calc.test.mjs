@@ -128,3 +128,91 @@ for (const slug of ['ebay','etsy','paypal','markup','profit-margin','break-even'
   if (!page.includes('<div class="calc-main"><div class="grid">')) throw new Error(`${slug}: calc-main wrapper missing`); n++;
 }
 console.log(`Sticky panel regressions passed. Total assertions: ${n}`);
+
+// --- Phase 19: discount / Square / break-even ROAS ---
+import { discountCalc, originalPriceFromSale, squareMonthly, roasCalc } from '../src/lib/calc.mjs';
+import { SQUARE, squareRateFor } from '../src/lib/fees.mjs';
+// Discount $80, 25% then 10%: 60 -> 54, savings 26, effective 32.5% (not 35%)
+const dc = discountCalc({originalPrice:80,discountPct:25,secondDiscountPct:10,cost:35,feePct:13.6,fixedFee:0.40});
+eq(dc.afterFirst,60,'discount after first'); eq(dc.salePrice,54,'discount sale price');
+eq(dc.savings,26,'discount savings'); eq(dc.effectivePct,32.5,'discount effective not additive');
+eq(dc.profitBefore,33.72,'discount profit before'); eq(dc.profitAfter,11.26,'discount profit after');
+eq(dc.marginAfterPct,20.84,'discount margin after'); eq(dc.unitsPer100,300,'discount volume per 100');
+eq(originalPriceFromSale({salePrice:54,discountPct:25,secondDiscountPct:10}),80,'discount reverse original');
+eq(discountCalc({originalPrice:0,discountPct:25}).salePrice,0,'discount zero price');
+eq(discountCalc({originalPrice:100,discountPct:0}).salePrice,100,'discount zero pct');
+eq(discountCalc({originalPrice:100,discountPct:100}).salePrice,0,'discount 100%');
+eq(discountCalc({originalPrice:100,discountPct:150}).salePrice,0,'discount over 100 clamped');
+eq(discountCalc({originalPrice:50,discountPct:50,cost:40}).profitAfter,-15,'discount below cost negative profit');
+eq(discountCalc({originalPrice:50,discountPct:50,cost:40}).volumeMultiplier,Infinity,'discount impossible volume');
+eq(originalPriceFromSale({salePrice:10,discountPct:100}),Infinity,'discount reverse impossible');
+eq(discountCalc({originalPrice:1000000,discountPct:10}).salePrice,900000,'discount extreme price');
+// Square official rates (verified 2026-12-18 squareup.com/us/en/payments/fee-calculator)
+eq(squareRateFor('free','inperson').pct,2.6,'square free inperson pct');
+eq(squareRateFor('free','inperson').fixed,0.15,'square free inperson fixed');
+eq(squareRateFor('free','online').pct,3.3,'square free online');
+eq(squareRateFor('free','invoice').pct,3.3,'square invoice = online rate');
+eq(squareRateFor('plus','online').pct,2.9,'square plus online');
+eq(squareRateFor('premium','inperson').pct,2.4,'square premium inperson');
+eq(squareRateFor('premium','manual').pct,3.5,'square manual all plans');
+eq(squareRateFor('plus','api').pct,2.9,'square api');
+eq(SQUARE.plans[1].monthly,49,'square plus subscription');
+eq(paymentFee({amount:100,pct:2.6,fixed:0.15}).fee,2.75,'square $100 inperson fee');
+eq(paymentFee({amount:100,pct:2.6,fixed:0.15}).net,97.25,'square $100 net');
+eq(reverseFee({targetNet:100,pct:2.6,fixed:0.15}).charge,102.82,'square reverse net 100');
+const sm = squareMonthly({monthlyVolume:10000,avgTicket:50,pct:2.6,fixed:0.15,planMonthly:0});
+eq(sm.transactions,200,'square monthly transactions'); eq(sm.totalFees,290,'square monthly fees free');
+eq(squareMonthly({monthlyVolume:10000,avgTicket:50,pct:2.5,fixed:0.15,planMonthly:49}).totalFees,329,'square monthly plus incl subscription');
+eq(squareMonthly({monthlyVolume:0,avgTicket:50,pct:2.6,fixed:0.15}).totalFees,0,'square monthly zero volume');
+eq(squareMonthly({monthlyVolume:10000,avgTicket:0,pct:2.6,fixed:0.15}).transactions,0,'square monthly zero ticket no NaN');
+// ROAS example: $100, cost 40, ship 5, fees 10%, returns 5% @ $8, target $10, CPA $30
+const rc = roasCalc({price:100,productCost:40,shippingCost:5,feePct:10,returnRatePct:5,returnCost:8,targetProfitPerOrder:10,adSpendPerOrder:30});
+eq(rc.keptRevenue,95,'roas kept revenue'); eq(rc.contribution,40.10,'roas contribution');
+eq(rc.breakEvenRoas,2.50,'roas break-even ceil 2dp'); eq(rc.maxCpa,40.10,'roas max CPA');
+eq(rc.targetRoas,3.33,'roas target ceil 2dp'); eq(rc.actualRoas,3.33,'roas actual');
+eq(rc.profitAfterAds,10.10,'roas profit after ads');
+eq(roasCalc({price:100,productCost:50}).breakEvenRoas,2,'roas 50% margin = 2x');
+eq(roasCalc({price:100,productCost:110}).breakEvenRoas,Infinity,'roas negative contribution impossible');
+eq(roasCalc({price:100,productCost:110,adSpendPerOrder:10}).profitAfterAds,-20,'roas negative profit after ads');
+eq(roasCalc({price:0,productCost:0}).breakEvenRoas,Infinity,'roas zero price impossible');
+eq(roasCalc({price:100,productCost:40,targetProfitPerOrder:60}).targetRoas,Infinity,'roas target exceeds contribution');
+eq(roasCalc({price:100,productCost:40,returnRatePct:100,returnCost:8}).contribution,-48,'roas 100% returns');
+eq(roasCalc({price:100,productCost:40,adSpendPerOrder:0}).actualRoas,null,'roas no ad spend actual null');
+// Phase 19 structural: calc-main wrapper + GA4 names wired
+for (const slug of ['discount-calculator','square-fee-calculator','break-even-roas-calculator']) {
+  const page = readFileSync(new URL(`../src/pages/${slug}.astro`, import.meta.url), 'utf8');
+  if (!page.includes('<div class="calc-main"><div class="grid">')) throw new Error(`${slug}: calc-main wrapper missing`); n++;
+  if (!page.includes('sticky-result')) throw new Error(`${slug}: sticky bar missing`); n++;
+}
+for (const name of ["'discount'","'square'","'break_even_roas'"]) {
+  if (!layout.includes(name)) throw new Error(`GA4 calculator name missing: ${name}`); n++;
+}
+console.log(`Phase 19 tests passed. Total assertions: ${n}`);
+
+// Phase 19 audit regressions
+eq(roasCalc({price:100,productCost:40,shippingCost:5,feePct:10}).contribution,45,'roas visible defaults contribution 45');
+eq(roasCalc({price:100,productCost:40,shippingCost:5,feePct:10}).breakEvenRoas,2.23,'roas 100/45 ceil 2.23');
+eq(rc.returnRevenueLoss,5,'roas return revenue loss itemized'); eq(rc.expectedReturnCost,0.40,'roas expected return cost'); eq(rc.fees,9.50,'roas fees on kept revenue');
+eq(roasCalc({price:100,productCost:40,adSpendPerOrder:0}).profitAfterAds,60,'roas zero ad spend profit=contribution');
+eq(discountCalc({originalPrice:80,discountPct:25,secondDiscountPct:10,cost:35,feePct:13.6,fixedFee:0.40}).volumeIncreasePct,199.57,'discount volume increase pct distinct from total');
+eq(discountCalc({originalPrice:100,discountPct:0,cost:50}).volumeIncreasePct,0,'discount 0% no volume increase');
+eq(discountCalc({originalPrice:100,discountPct:100,cost:50}).volumeIncreasePct,Infinity,'discount 100% volume impossible');
+eq(squareRateFor('premium','online').fixed,0.30,'square premium online fixed'); eq(SQUARE.plans[2].monthly,149,'square premium subscription');
+console.log(`Phase 19 audit tests passed. Total assertions: ${n}`);
+
+// Phase 19 final corrections regressions
+import { percentOffBetween } from '../src/lib/calc.mjs';
+const dv = discountCalc({originalPrice:100,discountPct:20,cost:71}); // profit 29 -> 9, ratio 3.222...
+eq(dv.volumeMultiplier,3.23,'discount required multiplier rounds UP not 3.22');
+eq(dv.unitsPer100,323,'discount whole units ceil from unrounded ratio');
+eq(dv.volumeIncreasePct,222.22,'discount % increase from same unrounded ratio');
+const dv2 = discountCalc({originalPrice:80,discountPct:25,secondDiscountPct:10,cost:35,feePct:13.6,fixedFee:0.40});
+eq(dv2.volumeMultiplier,3,'discount default multiplier ceil 3.00'); eq(dv2.unitsPer100,300,'discount default units 300');
+eq(percentOffBetween({originalPrice:80,salePrice:54}),32.5,'percent off between prices');
+eq(percentOffBetween({originalPrice:50,salePrice:50}),0,'percent off none');
+eq(percentOffBetween({originalPrice:50,salePrice:0}),100,'percent off free');
+eq(percentOffBetween({originalPrice:0,salePrice:10}),0,'percent off zero original safe');
+for (const m of SQUARE.methods) { if (!m.short || m.short.length>22) throw new Error(`square short label too long: ${m.id}`); n++; }
+const layoutFinal = readFileSync(new URL('../src/layouts/BaseLayout.astro', import.meta.url), 'utf8');
+if (!layoutFinal.includes('grid-template-columns:minmax(0,1fr)')) throw new Error('calc grid minmax overflow guard missing'); n++;
+console.log(`Phase 19 final tests passed. Total assertions: ${n}`);

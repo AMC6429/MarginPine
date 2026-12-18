@@ -3,12 +3,12 @@ const { title, description, path = '/', jsonLd = null } = Astro.props;
 const canonical = new URL(path, 'https://marginpine.com').href;
 const groups = [
   ['Marketplace',[['/ebay-fee-calculator/','eBay Fee Calculator'],['/etsy-fee-calculator/','Etsy Fee Calculator']]],
-  ['Payments',[['/paypal-fee-calculator/','PayPal & Stripe Fees']]],
-  ['Pricing',[['/markup-calculator/','Markup Calculator'],['/profit-margin-calculator/','Profit Margin Calculator'],['/break-even-calculator/','Break-even Calculator']]],
+  ['Payments',[['/paypal-fee-calculator/','PayPal & Stripe Fees'],['/square-fee-calculator/','Square Fee Calculator']]],
+  ['Pricing',[['/markup-calculator/','Markup Calculator'],['/profit-margin-calculator/','Profit Margin Calculator'],['/break-even-calculator/','Break-even Calculator'],['/discount-calculator/','Discount Calculator'],['/break-even-roas-calculator/','Break-even ROAS Calculator']]],
 ];
 const tools = groups.flatMap(([,l])=>l);
 const isCalc = tools.some(([h])=>h===path);
-const calcNames={'/ebay-fee-calculator/':'ebay','/etsy-fee-calculator/':'etsy','/paypal-fee-calculator/':'paypal_stripe','/markup-calculator/':'markup','/profit-margin-calculator/':'profit_margin','/break-even-calculator/':'break_even'};
+const calcNames={'/ebay-fee-calculator/':'ebay','/etsy-fee-calculator/':'etsy','/paypal-fee-calculator/':'paypal_stripe','/markup-calculator/':'markup','/profit-margin-calculator/':'profit_margin','/break-even-calculator/':'break_even','/discount-calculator/':'discount','/square-fee-calculator/':'square','/break-even-roas-calculator/':'break_even_roas'};
 const calcName=calcNames[path]||'';
 ---
 <!doctype html>
@@ -156,9 +156,10 @@ section[id]{scroll-margin-top:88px}
  .sources td:last-child{text-align:right}
 }
 /* calculator dashboard */
-.calc{display:grid;gap:18px;margin:26px 0}
-.calc-main{display:grid;gap:18px;align-items:start}
-@media(min-width:960px){.calc-main{grid-template-columns:54fr 46fr}.calc-main>.results{position:sticky;top:88px;max-height:calc(100dvh - 104px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent}}
+.calc{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;margin:26px 0}
+.calc-main{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:start}
+.calc>*,.calc-main>*,.grid>*{min-width:0}
+@media(min-width:960px){.calc-main{grid-template-columns:minmax(0,54fr) minmax(0,46fr)}.calc-main>.results{position:sticky;top:88px;max-height:calc(100dvh - 104px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent}}
 .kpi-row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;grid-column:1/-1}
 .kpi{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px}
 .kpi.main{background:var(--pine-900);border-color:var(--pine-900);color:#fff}
@@ -167,8 +168,8 @@ section[id]{scroll-margin-top:88px}
 .kpi b{display:block;font-size:1.75rem;letter-spacing:-.025em;margin-top:3px;font-variant-numeric:tabular-nums}
 .kpi.neg b{color:var(--red)}.kpi.main.neg{background:#7A271A;border-color:#7A271A}.kpi.main.neg b{color:#fff}
 .calc-main>.grid{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;align-content:start}
-.grid{display:grid;grid-template-columns:1fr;gap:15px}
-@media(min-width:640px){.grid{grid-template-columns:1fr 1fr}.grid3{grid-template-columns:1fr 1fr 1fr}}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:15px}
+@media(min-width:640px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.grid3{grid-template-columns:1fr 1fr 1fr}}
 .grid .wide{grid-column:1/-1}
 label{display:block;font-weight:650;font-size:.9rem;margin-bottom:5px;color:#22352B}
 .hint{display:block;font-size:.8rem;color:var(--muted);font-weight:400;margin-top:4px}
@@ -200,6 +201,7 @@ details.advanced .grid{margin-top:14px}
 table.plain{width:100%;border-collapse:collapse;margin:4px 0 10px;background:#fff}
 table.plain th,table.plain td{border:1px solid var(--line);padding:10px 12px;text-align:left;font-variant-numeric:tabular-nums}
 table.plain th{background:var(--surface);color:var(--pine-900)}
+@media(max-width:639px){table.plain{table-layout:fixed}table.plain th,table.plain td{padding:8px 6px;font-size:.88rem;overflow-wrap:break-word}}
 .note{background:#FFF9EC;border:1px solid #EAD9AC;border-radius:12px;padding:14px 16px;font-size:.94rem}
 .formula{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--pine-700);border-radius:0 12px 12px 0;padding:16px 18px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.94rem;line-height:1.9;overflow-x:auto}
 details.faq{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:10px}
@@ -217,6 +219,7 @@ details.faq p{color:var(--muted);margin-bottom:0}
  .sticky-result.neg{background:#7A271A}
  body:has(.sticky-result){padding-bottom:92px}
  body.kb-open .sticky-result{transform:translate3d(0,calc(100% + 24px),0);opacity:0;pointer-events:none}
+ .results td:last-child{white-space:normal;overflow-wrap:break-word}
  .preview-inputs{grid-template-columns:1fr 1fr}
  .preview-kpis .pk b{font-size:1.08rem}
  select{font-size:.96rem}
@@ -290,7 +293,7 @@ body:has(.consent:not([hidden])){padding-bottom:150px}
 </nav></div>
 </div>
 <div class="footer-base">
-<p>MarginPine calculators are estimates for planning only. Platform fees change — always confirm current rates on the official fee pages linked from each calculator. Not financial advice. MarginPine is independent and not affiliated with eBay, Etsy, PayPal or Stripe.</p>
+<p>MarginPine calculators are estimates for planning only. Platform fees change — always confirm current rates on the official fee pages linked from each calculator. Not financial advice. MarginPine is independent and not affiliated with eBay, Etsy, PayPal, Stripe or Square.</p>
 <p>© {new Date().getFullYear()} MarginPine.</p>
 </div>
 </div></footer>
@@ -353,7 +356,7 @@ if(document.querySelector('[data-bar-fee],[data-mirror]')){
  let showTimer=null;
  const hide=()=>{if(showTimer){clearTimeout(showTimer);showTimer=null;}document.body.classList.add('kb-open');};
  const showSoon=()=>{if(showTimer)clearTimeout(showTimer);showTimer=setTimeout(()=>{showTimer=null;document.body.classList.remove('kb-open');},300);};
- document.addEventListener('focusin',e=>{if(coarse.matches&&e.target.matches('input,select,textarea'))hide();});
+ document.addEventListener('focusin',e=>{if((coarse.matches||window.matchMedia('(max-width:959px)').matches)&&e.target.matches('input,select,textarea'))hide();});
  document.addEventListener('focusout',e=>{if(!e.relatedTarget||!e.relatedTarget.matches('input,select,textarea'))showSoon();});
  // Real keyboard: visual viewport shrinks well below layout viewport
  if(window.visualViewport){let base=window.visualViewport.height;

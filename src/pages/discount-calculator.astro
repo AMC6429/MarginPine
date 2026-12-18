@@ -1,0 +1,87 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Faq from '../components/Faq.astro';
+import Related from '../components/Related.astro';
+const faqs = [
+["How do I calculate a percentage discount?","Multiply the original price by (1 − discount%). A $80 item at 25% off costs $80 × 0.75 = $60, saving $20. Enter both numbers above and the sale price, savings and effective discount update instantly."],
+["How do double discounts work — is 25% plus 10% the same as 35% off?","No. Successive discounts multiply, they do not add. 25% off $80 gives $60, then a further 10% off $60 gives $54 — total savings $26, an effective 32.5% discount, not 35%. The second percentage always applies to the already-reduced price."],
+["How do I calculate percent off between two prices?","Percent off = (1 − sale price ÷ original price) × 100. If an item drops from $80 to $54, that is (1 − 54 ÷ 80) × 100 = 32.5% off. Enter the original price and the sale price in the reverse field above and the percent off between the two prices is shown in your results."],
+["How do I find the original price from a sale price?","Divide the sale price by what remains after the discount: original = sale price ÷ (1 − discount%). A $54 sale price after 25% then 10% off means the original was $54 ÷ (0.75 × 0.90) = $80. Use the reverse field in the calculator."],
+["How much extra volume do I need to make a sale pay?","Divide your profit per unit before the discount by profit per unit after it. If profit falls from $33.72 to $11.26, you must sell about 3.0 units for every 1 you sold before just to make the same total profit — before counting any extra advertising or fulfilment cost."],
+["Should sellers discount below cost to clear stock?","Sometimes, if holding the stock costs more than the loss — but do it knowingly. Enter your product cost and marketplace fee percentage and the calculator shows profit per sale after fees, so a clearance price is a decision, not a surprise."]];
+const jsonLd = [{"@context":"https://schema.org","@type":"WebApplication","name":"Discount Calculator","url":"https://marginpine.com/discount-calculator/","applicationCategory":"BusinessApplication","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":faqs.map(([q,a])=>({"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}}))}];
+---
+<BaseLayout title="Discount Calculator: Sale Price & Profit | MarginPine"
+ description="Percent off and discount calculator: sale price, savings and double discounts, reverse to the original price, plus seller profit after fees and the extra volume a sale must generate."
+ path="/discount-calculator/" jsonLd={jsonLd}>
+<h1>Discount Calculator</h1>
+<p class="lede">Work out a sale price from one discount or two successive discounts, reverse a sale price back to the original, and — if you are the seller — see what profit survives after product cost and marketplace fees, plus how many more units the sale must move to pay for itself.</p>
+<div class="calc" aria-label="Discount calculator">
+<div class="kpi-row" aria-hidden="true"><div class="kpi main"><span>Sale price</span><b data-mirror="rSale">—</b></div><div class="kpi"><span>You save</span><b data-mirror="rSavings">—</b></div><div class="kpi"><span>Effective discount</span><b data-mirror="rEffective">—</b></div></div>
+<div class="calc-main"><div class="grid">
+<div><label for="original">Original price ($)</label><input id="original" type="number" inputmode="decimal" min="0" step="0.01" value="80"></div>
+<div><label for="discount1">Discount / percent off (%)</label><input id="discount1" type="number" inputmode="decimal" min="0" max="100" step="0.1" value="25"></div>
+<div><label for="discount2">Extra discount (%) <span class="hint">optional second discount, applied after the first</span></label><input id="discount2" type="number" inputmode="decimal" min="0" max="100" step="0.1" value="10"></div>
+<div><label for="saleReverse">Know the sale price instead? ($)</label><input id="saleReverse" type="number" inputmode="decimal" min="0" step="0.01" value="54"></div>
+<details class="advanced"><summary>Seller mode: profit after discount (defaults: $35 cost, 13.6% + $0.40 fees)</summary><div class="grid">
+<div><label for="cost">Product cost ($)</label><input id="cost" type="number" inputmode="decimal" min="0" step="0.01" value="35"></div>
+<div><label for="feePct">Selling fees (% of price)</label><input id="feePct" type="number" inputmode="decimal" min="0" step="0.1" value="13.6"></div>
+<div><label for="fixedFee">Fixed fee per order ($)</label><input id="fixedFee" type="number" inputmode="decimal" min="0" step="0.01" value="0.40"></div>
+</div></details>
+</div>
+<div class="results" aria-live="polite"><table>
+<tr class="total"><td>Sale price</td><td id="rSale">—</td></tr>
+<tr><td>Price after first discount</td><td id="rAfterFirst">—</td></tr>
+<tr><td>Total savings</td><td id="rSavings">—</td></tr>
+<tr><td>Effective discount</td><td id="rEffective">—</td></tr>
+<tr><td>Original price (from sale price)</td><td id="rOriginal">—</td></tr>
+<tr><td>Percent off (original → sale price)</td><td id="rPercentOff">—</td></tr>
+<tr><td>Seller profit before discount</td><td id="rProfitBefore">—</td></tr>
+<tr><td>Seller profit after discount</td><td id="rProfitAfter">—</td></tr>
+<tr><td>Margin after discount</td><td id="rMarginAfter">—</td></tr>
+<tr><td>Total volume needed to keep profit</td><td id="rVolume">—</td></tr><tr><td>Increase in volume required</td><td id="rVolumeInc">—</td></tr>
+</table><p class="interpret" id="interpret" aria-live="polite"></p><p class="wtg"><strong>Where the money goes</strong></p><div class="calc-bar" data-bar-fee="rSavings" data-bar-base="rOriginalPrice" aria-hidden="true"><span class="kept"></span><span class="fees"></span></div><p class="bar-cap">Gold = total savings as a share of the original price. Green = the sale price the customer still pays.</p><span id="rOriginalPrice" hidden></span></div></div>
+<h2 style="grid-column:1/-1;font-size:1.2rem;margin:14px 0 0;padding-top:22px;border-top:1px solid var(--line)">Common discount quick reference</h2>
+<table class="plain"><thead><tr><th>Original</th><th>10% off</th><th>20% off</th><th>25% off</th><th>50% off</th></tr></thead><tbody>
+<tr><td>$20</td><td>$18.00</td><td>$16.00</td><td>$15.00</td><td>$10.00</td></tr>
+<tr><td>$50</td><td>$45.00</td><td>$40.00</td><td>$37.50</td><td>$25.00</td></tr>
+<tr><td>$100</td><td>$90.00</td><td>$80.00</td><td>$75.00</td><td>$50.00</td></tr>
+<tr><td>$200</td><td>$180.00</td><td>$160.00</td><td>$150.00</td><td>$100.00</td></tr>
+</tbody></table>
+</div>
+<h2>Percent off, explained</h2>
+<p>"Percent off" is the same maths from the other direction. If you know the original price and the sale price, the percent off is (1 − sale price ÷ original price) × 100 — a drop from $80 to $54 is 32.5% off, saving $26. If you know the percent off and want the sale price, multiply the original by what remains: $80 at 25% off is $80 × 0.75 = $60. Both directions live in the calculator above: enter a percent off to get the sale price, or enter the two prices to get the percent off between them.</p>
+<h2>How discounts really stack</h2>
+<p>A percentage discount always applies to the price in front of it. That is why "25% off, plus an extra 10% at checkout" is not 35% off: the extra 10% is taken from the already-reduced price, so the combined effect is 1 − (0.75 × 0.90) = 32.5%. The same multiplication works in reverse — to recover the original price from a sale price, divide by the fraction that survived both discounts. Retailers know the headline number feels bigger than the maths; now you can check it in seconds.</p>
+<p class="formula">Sale price = original × (1 − discount%) × (1 − extra discount%)<br>Effective discount = savings ÷ original × 100<br>Original price = sale price ÷ [(1 − discount%) × (1 − extra discount%)]</p>
+<h2>Worked example: a sale that must triple volume</h2>
+<p>An $80 item with 25% off and a further 10% promo code sells for $80 × 0.75 × 0.90 = <strong>$54</strong>, saving the customer $26 (32.5%). For the seller who paid $35 for the item and sells on eBay at 13.6% plus $0.40 per order, profit before the sale was $80 − $11.28 fees − $35 = $33.72. After the discount it is $54 − $7.74 fees − $35 = <strong>$11.26</strong>, a 20.8% margin. To make the same total profit the sale must sell $33.72 ÷ $11.26 ≈ <strong>3.0 units for every 1</strong> sold at full price — roughly 300 units instead of 100. If the promotion cannot plausibly triple volume, a shallower discount or a higher starting price will make more money.</p>
+<h2>Planning a promotion as a seller</h2>
+<p>Start from the margin you need, not the discount that sounds good. Check your full-price margin with the <a href="/profit-margin-calculator/">profit margin calculator</a>, confirm channel fees on the <a href="/ebay-fee-calculator/">eBay</a> or <a href="/etsy-fee-calculator/">Etsy</a> calculators, then test discount depths here until profit per unit and required volume both look realistic. If you advertise the sale, the <a href="/break-even-roas-calculator/">break-even ROAS calculator</a> shows how much ad spend each discounted order can carry.</p>
+<Faq items={faqs} />
+<Related links={[["/profit-margin-calculator/","Profit Margin Calculator","Margin before you discount."],["/markup-calculator/","Markup Calculator","Build headroom into list price."],["/break-even-roas-calculator/","Break-even ROAS Calculator","Ad spend a sale can carry."]]} />
+<script>
+import { discountCalc, originalPriceFromSale, percentOffBetween } from '../lib/calc.mjs';
+const $ = id => document.getElementById(id);
+const num = id => Math.max(0, parseFloat($(id).value) || 0);
+const fmt = n => isFinite(n) ? (n<0?'-$':'$') + Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}) : '—';
+function calc(){
+  const r = discountCalc({originalPrice:num('original'),discountPct:num('discount1'),secondDiscountPct:num('discount2'),cost:num('cost'),feePct:num('feePct'),fixedFee:num('fixedFee')});
+  const orig = originalPriceFromSale({salePrice:num('saleReverse'),discountPct:num('discount1'),secondDiscountPct:num('discount2')});
+  $('rSale').textContent=fmt(r.salePrice); $('rAfterFirst').textContent=fmt(r.afterFirst);
+  $('rSavings').textContent=fmt(r.savings); $('rEffective').textContent=r.effectivePct.toFixed(1)+'%';
+  $('rOriginal').textContent=fmt(orig); $('rPercentOff').textContent=num('original')>0?percentOffBetween({originalPrice:num('original'),salePrice:num('saleReverse')}).toFixed(1)+'%':'—'; $('rOriginalPrice').textContent=fmt(num('original'));
+  $('rProfitBefore').textContent=fmt(r.profitBefore); $('rProfitAfter').textContent=fmt(r.profitAfter);
+  $('rMarginAfter').textContent=r.marginAfterPct.toFixed(1)+'%';
+  $('rVolume').textContent=isFinite(r.volumeMultiplier)?r.volumeMultiplier.toFixed(2)+'× total ('+r.unitsPer100+' per 100)':'—'; $('rVolumeInc').textContent=isFinite(r.volumeIncreasePct)?'+'+r.volumeIncreasePct.toFixed(1)+'% more units':'—';
+  const ip=$('interpret'); ip.classList.toggle('neg',r.profitAfter<0);
+  ip.textContent = num('original')<=0 ? 'Enter an original price and discount to see the sale price.'
+    : r.profitAfter<0 ? 'At '+fmt(r.salePrice)+' you lose '+fmt(Math.abs(r.profitAfter))+' per sale after cost and fees — this discount is below break-even.'
+    : 'The customer pays '+fmt(r.salePrice)+' and saves '+fmt(r.savings)+' ('+r.effectivePct.toFixed(1)+'% effective). As the seller you keep '+fmt(r.profitAfter)+' profit per sale'+(isFinite(r.volumeMultiplier)?', so volume must rise about '+r.volumeMultiplier.toFixed(1)+'× to match full-price profit.':'.');
+}
+document.querySelectorAll('input').forEach(el=>el.addEventListener('input',calc));
+calc();
+</script>
+<div class="sticky-result" aria-hidden="true"><span>Sale price</span><b data-mirror="rSale">—</b></div>
+</BaseLayout>

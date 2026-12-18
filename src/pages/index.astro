@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { FEES_CHECKED } from '../lib/fees.mjs';
+import { FEES_CHECKED, SQUARE_CHECKED } from '../lib/fees.mjs';
 const jsonLd = {"@context":"https://schema.org","@type":"WebSite","name":"MarginPine","url":"https://marginpine.com/"};
 const cards = [
  ['/ebay-fee-calculator/','Marketplace','eBay Fee Calculator','Final value fees by category, store rates, promoted listings and a monthly shop model.','<path d="M3.5 3.5H12l8.5 8.5-8.5 8.5L3.5 12z"/><circle cx="8" cy="8" r="1.8" class="acc"/>'],
@@ -9,10 +9,13 @@ const cards = [
  ['/markup-calculator/','Pricing','Markup Calculator','Price from cost, convert markup to margin, and see net profit after selling fees.','<path d="M4 20L20 4"/><circle cx="7" cy="7" r="3"/><circle cx="17" cy="17" r="3"/>'],
  ['/profit-margin-calculator/','Pricing','Profit Margin Calculator','Gross and fee-aware net margin, plus the price needed to hit a target margin.','<path d="M12 3v9l7.5 4.5A9 9 0 1 1 12 3z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z" class="acc"/>'],
  ['/break-even-calculator/','Pricing','Break-even Calculator','Units and revenue to cover fixed costs, margin of safety and target-profit volume.','<path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7L2.8 13a3.6 3.6 0 0 0 4.4 0z"/><path d="M19 7l-2.2 6a3.6 3.6 0 0 0 4.4 0z"/>'],
+ ['/discount-calculator/','Pricing','Discount Calculator','Percentage and double discounts, original-price reverse, and seller profit after fees.','<path d="M4 20L20 4"/><circle cx="7" cy="7" r="2.6"/><circle cx="17" cy="17" r="2.6"/>'],
+ ['/square-fee-calculator/','Payments','Square Fee Calculator','Square rates by plan and payment method, reverse mode and monthly processing cost.','<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12h7" class="acc"/>'],
+ ['/break-even-roas-calculator/','Pricing','Break-even ROAS Calculator','Break-even and target ROAS, maximum CPA and profit after ads, returns included.','<path d="M4 19V9"/><path d="M10 19V5"/><path d="M16 19v-8"/><path d="M3 15l6-4 4 3 7-6" class="acc"/>'],
 ];
 ---
 <BaseLayout title="eBay, Etsy & PayPal Fee Calculators | MarginPine"
- description="Free calculators for US online sellers: eBay and Etsy fees, PayPal and Stripe fees with reverse mode, markup, profit margin and break-even. Monthly profit modelling included."
+ description="Free calculators for US online sellers: eBay, Etsy, PayPal, Stripe and Square fees, markup, profit margin, discount, break-even and break-even ROAS. Monthly profit modelling included."
  path="/" jsonLd={jsonLd}>
 <section class="hero"><div>
 <p class="eyebrow">Fee &amp; profit calculators for sellers</p>
@@ -59,7 +62,7 @@ const cards = [
 <div class="step"><span class="n">3</span><h3>Model the whole month</h3><p>Monthly shop models amortise store subscriptions, listing renewals and insertion fees, so you can test whether a subscription pays for itself.</p></div>
 </div>
 <p>Most fee calculators answer one question: "what is the fee on this sale?" That is only half the picture. A store subscription that looks expensive can pay for itself through lower final value fees; a healthy 50% markup can shrink to a thin margin once a marketplace takes its percentage; and the price you need to charge to actually receive $100 through PayPal is not $100 plus the fee on $100. Each MarginPine tool is built around those second-order questions. Calculations run entirely in your browser; nothing you type is sent anywhere.</p>
-<p>Selling on eBay? Start with the <a href="/ebay-fee-calculator/">eBay fee calculator</a>, then check the same item on the <a href="/etsy-fee-calculator/">Etsy fee calculator</a> to compare channels. Invoicing clients directly? The <a href="/paypal-fee-calculator/">PayPal fee calculator</a> shows your net and what to charge. Setting prices from scratch? Work from cost with the <a href="/markup-calculator/">markup calculator</a>, sanity-check with the <a href="/profit-margin-calculator/">profit margin calculator</a>, and confirm volume with the <a href="/break-even-calculator/">break-even calculator</a>.</p>
+<p>Selling on eBay? Start with the <a href="/ebay-fee-calculator/">eBay fee calculator</a>, then check the same item on the <a href="/etsy-fee-calculator/">Etsy fee calculator</a> to compare channels. Invoicing clients directly? The <a href="/paypal-fee-calculator/">PayPal fee calculator</a> shows your net and what to charge. Setting prices from scratch? Work from cost with the <a href="/markup-calculator/">markup calculator</a>, sanity-check with the <a href="/profit-margin-calculator/">profit margin calculator</a>, confirm volume with the <a href="/break-even-calculator/">break-even calculator</a>, test sale pricing with the <a href="/discount-calculator/">discount calculator</a>, price in-person payments with the <a href="/square-fee-calculator/">Square fee calculator</a>, and set ad targets with the <a href="/break-even-roas-calculator/">break-even ROAS calculator</a>.</p>
 </section>
 <section id="fee-sources">
 <p class="eyebrow">Fee sources</p>
@@ -71,6 +74,7 @@ const cards = [
 <tr><td data-label="Platform">eBay</td><td data-label="Headline rate">13.6% most categories + $0.40/order</td><td data-label="Official source"><a href="https://www.ebay.com/sellercenter/selling/start-selling-on-ebay/seller-fees" rel="noopener">eBay Selling Fees</a></td><td data-label="Checked">{FEES_CHECKED}</td></tr>
 <tr><td data-label="Platform">Etsy</td><td data-label="Headline rate">$0.20 listing + 6.5% transaction + 3%/$0.25 processing</td><td data-label="Official source"><a href="https://help.etsy.com/hc/en-us/articles/115014483627-What-are-the-Fees-and-Taxes-for-Selling-on-Etsy" rel="noopener">Etsy Fees &amp; Payments Policy</a></td><td data-label="Checked">{FEES_CHECKED}</td></tr>
 <tr><td data-label="Platform">PayPal</td><td data-label="Headline rate">Checkout 3.49% + $0.49</td><td data-label="Official source"><a href="https://www.paypal.com/us/business/fees" rel="noopener">PayPal merchant fees</a></td><td data-label="Checked">{FEES_CHECKED}</td></tr>
+<tr><td data-label="Platform">Square</td><td data-label="Headline rate">In-person 2.6% + 15¢ (Free plan)</td><td data-label="Official source"><a href="https://squareup.com/us/en/payments/fee-calculator" rel="noopener">Square processing rates</a></td><td data-label="Checked">{SQUARE_CHECKED}</td></tr>
 <tr><td data-label="Platform">Stripe</td><td data-label="Headline rate">2.9% + $0.30</td><td data-label="Official source"><a href="https://stripe.com/payments/pricing" rel="noopener">Stripe pricing</a></td><td data-label="Checked">{FEES_CHECKED}</td></tr>
 </tbody></table></div>
 </section>

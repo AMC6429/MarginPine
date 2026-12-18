@@ -1,0 +1,105 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Faq from '../components/Faq.astro';
+import Related from '../components/Related.astro';
+import { SQUARE, SQUARE_CHECKED } from '../lib/fees.mjs';
+const faqs = [
+["What are Square's current US processing fees?","On Square Free ($0/mo): in-person tap, dip or swipe is 2.6% + 15¢; online and card-paid invoices are 3.3% + 30¢; payments through the Payments API are 2.9% + 30¢; manually entered or card-on-file payments are 3.5% + 15¢. Square Plus ($49/mo per location) lowers in-person to 2.5% + 15¢ and online/invoice to 2.9% + 30¢; Square Premium ($149/mo) lowers in-person further to 2.4% + 15¢. Rates checked against Square's official fee page on the date shown on this page; confirm yours before relying on them."],
+["How much does Square take from a $100 payment?","In person on Square Free: $2.60 + $0.15 = $2.75, so you keep $97.25. Online or by invoice on Free: $3.30 + $0.30 = $3.60, keeping $96.40. Keyed in manually: $3.50 + $0.15 = $3.65 on every plan. Change the amount, plan and payment method above to see your exact numbers."],
+["What should I charge to receive exactly $100 after Square fees?","Use the reverse field: charge = (target + fixed fee) ÷ (1 − percentage). To net $100 in person on Square Free you must charge ($100 + $0.15) ÷ 0.974 = $102.82. Simply adding the fee on $100 ($102.75) leaves you slightly short, because Square also takes its percentage of the extra amount."],
+["Is Square cheaper than PayPal or Stripe?","It depends how you take the payment. Square in-person (2.6% + 15¢ on Free) beats PayPal Checkout (3.49% + 49¢) and Stripe (2.9% + 30¢) on most ticket sizes, while Square online on Free (3.3% + 30¢) is dearer than Stripe. The comparison table above prices the same amount through all three so you can see the gap at your ticket size."],
+["When does Square Plus or Premium pay for itself?","Plus saves 0.4 percentage points on online/invoice volume versus Free, so it covers its $49 subscription at about $12,250 of monthly online volume; on in-person volume the 0.1-point saving needs roughly $49,000 a month. Enter your monthly volume and average ticket above and compare the monthly totals across plans — the subscription is included."]];
+const jsonLd = [{"@context":"https://schema.org","@type":"WebApplication","name":"Square Fee Calculator","url":"https://marginpine.com/square-fee-calculator/","applicationCategory":"BusinessApplication","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":faqs.map(([q,a])=>({"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}}))}];
+---
+<BaseLayout title="Square Fee Calculator: Rates & Net | MarginPine"
+ description="Calculate Square processing fees by plan and payment method — in-person, online, invoice and manually entered — with reverse mode, monthly cost and a PayPal vs Stripe comparison."
+ path="/square-fee-calculator/" jsonLd={jsonLd}>
+<h1>Square Fee Calculator</h1>
+<p class="lede">See exactly what Square takes from a payment — by plan (Free, Plus or Premium) and by how the card is taken — what you keep, what to charge to net a target amount, and how Square compares with PayPal and Stripe on the same sale.</p>
+<div class="calc" aria-label="Square fee calculator">
+<div class="kpi-row" aria-hidden="true"><div class="kpi main"><span>You keep</span><b data-mirror="rNet">—</b></div><div class="kpi"><span>Square fee</span><b data-mirror="rFee">—</b></div><div class="kpi"><span>Effective rate</span><b data-mirror="rEffective">—</b></div></div>
+<div class="calc-main"><div class="grid">
+<div><label for="amount">Payment amount ($)</label><input id="amount" type="number" inputmode="decimal" min="0" step="0.01" value="100"></div>
+<div><label for="plan">Square plan</label><select id="plan">{SQUARE.plans.map(p => <option value={p.id}>{p.label}</option>)}</select></div>
+<div><label for="method">How the payment is taken</label><select id="method">{SQUARE.methods.map(m => <option value={m.id}>{m.short}</option>)}</select><span class="hint" id="rateHint"></span></div>
+<div><label for="targetNet">Want to receive exactly ($) <span class="hint">reverse calculation</span></label><input id="targetNet" type="number" inputmode="decimal" min="0" step="0.01" value="100"></div>
+<details class="advanced"><summary>Editable rates &amp; monthly model (defaults: $10,000 volume, $50 ticket)</summary><div class="grid">
+<div><label for="pct">Percentage rate (%)</label><input id="pct" type="number" inputmode="decimal" min="0" step="0.01" value="2.6"></div>
+<div><label for="fixed">Fixed fee per payment ($)</label><input id="fixed" type="number" inputmode="decimal" min="0" step="0.01" value="0.15"></div>
+<div><label for="monthlyVolume">Monthly card volume ($)</label><input id="monthlyVolume" type="number" inputmode="decimal" min="0" step="1" value="10000"></div>
+<div><label for="avgTicket">Average ticket ($)</label><input id="avgTicket" type="number" inputmode="decimal" min="0" step="0.01" value="50"></div>
+</div></details>
+</div>
+<div class="results" aria-live="polite"><table>
+<tr class="total"><td>You keep</td><td id="rNet">—</td></tr>
+<tr><td>Square fee</td><td id="rFee">—</td></tr>
+<tr><td>Effective rate</td><td id="rEffective">—</td></tr>
+<tr><td>Charge to receive target</td><td id="rCharge">—</td></tr>
+<tr><td>Monthly fees incl. plan</td><td id="rMonthly">—</td></tr>
+<tr><td>Monthly net</td><td id="rMonthlyNet">—</td></tr>
+</table><p class="interpret" id="interpret" aria-live="polite"></p><p class="wtg"><strong>Where the money goes</strong></p><div class="calc-bar" data-bar-fee="rFee" data-bar-base="rAmount" aria-hidden="true"><span class="kept"></span><span class="fees"></span></div><p class="bar-cap">Gold = Square's fee as a share of the payment. Green = the amount you keep before your own costs.</p><span id="rAmount" hidden></span></div></div>
+<h2 style="grid-column:1/-1;font-size:1.2rem;margin:14px 0 0;padding-top:22px;border-top:1px solid var(--line)">Square vs PayPal vs Stripe on this amount</h2>
+<table class="plain"><thead><tr><th>Processor</th><th>Rate used</th><th>Fee</th><th>You keep</th></tr></thead><tbody>
+<tr><td id="cmpSquareName">Square</td><td id="cmpSquareRate">—</td><td id="cmpSquareFee">—</td><td id="cmpSquareNet">—</td></tr>
+<tr><td>PayPal Checkout</td><td>3.49% + $0.49</td><td id="cmpPaypalFee">—</td><td id="cmpPaypalNet">—</td></tr>
+<tr><td>Stripe</td><td>2.9% + $0.30</td><td id="cmpStripeFee">—</td><td id="cmpStripeNet">—</td></tr>
+</tbody></table>
+</div>
+<h2>Square's US rates, by plan and payment method</h2>
+<p>Square charges a percentage plus a fixed amount per payment, and the rate depends on both your plan and how the card is taken. The table below is taken from Square's official fee page, checked {SQUARE_CHECKED}. Card payments on an invoice use the online rate; a card number typed into a virtual terminal uses the higher manually-entered rate even for the same customer and amount. ACH bank transfers on invoices cost 1% with a $1 minimum (capped at $10 per payment on Plus and Premium) and are not modelled above. Every rate in the calculator is editable, so custom or legacy pricing still works.</p>
+<table class="plain"><thead><tr><th>Payment method</th><th>Free ($0/mo)</th><th>Plus ($49/mo)</th><th>Premium ($149/mo)</th></tr></thead><tbody>
+<tr><td>In person (tap, dip, swipe)</td><td>2.6% + 15¢</td><td>2.5% + 15¢</td><td>2.4% + 15¢</td></tr>
+<tr><td>Online / invoice by card</td><td>3.3% + 30¢</td><td>2.9% + 30¢</td><td>2.9% + 30¢</td></tr>
+<tr><td>Online via Payments API</td><td>2.9% + 30¢</td><td>2.9% + 30¢</td><td>2.9% + 30¢</td></tr>
+<tr><td>Manually entered / card on file</td><td>3.5% + 15¢</td><td>3.5% + 15¢</td><td>3.5% + 15¢</td></tr>
+</tbody></table>
+<p class="formula">Fee = amount × percentage + fixed fee<br>You keep = amount − fee<br>Charge to net a target = (target + fixed fee) ÷ (1 − percentage)<br>Monthly fees = volume × percentage + (volume ÷ average ticket) × fixed fee + plan subscription</p>
+<h2>Worked example</h2>
+<p>A café on Square Free takes a $100 in-person payment: fee = $100 × 2.6% + $0.15 = <strong>$2.75</strong>, keeping $97.25 (a 2.75% effective rate). The same $100 paid online costs $3.60, and keyed in manually $3.65. At $10,000 of monthly in-person volume with a $50 average ticket (200 payments), monthly fees are $260 + $30 = <strong>$290</strong> on Free. Switching to Plus would cut processing to $280 but add the $49 subscription — $329 total — so Plus only pays once volume or the online share grows. The monthly model above includes the subscription so plan comparisons are honest.</p>
+<p>Official source: <a href="https://squareup.com/us/en/payments/fee-calculator" rel="noopener">Square fee calculator and processing rates</a>, checked {SQUARE_CHECKED}. MarginPine is independent and not affiliated with Square. Compare online checkout pricing in detail with the <a href="/paypal-fee-calculator/">PayPal &amp; Stripe fee calculator</a>, and protect your margin after processing fees with the <a href="/profit-margin-calculator/">profit margin calculator</a>.</p>
+<Faq items={faqs} />
+<Related links={[["/paypal-fee-calculator/","PayPal & Stripe Fees","Reverse mode and comparison."],["/profit-margin-calculator/","Profit Margin Calculator","Margin after payment fees."],["/break-even-calculator/","Break-even Calculator","Volume to cover fixed costs."]]} />
+<script>
+import { paymentFee, reverseFee, squareMonthly } from '../lib/calc.mjs';
+import { squareRateFor, PAYPAL, STRIPE } from '../lib/fees.mjs';
+const $ = id => document.getElementById(id);
+const num = id => Math.max(0, parseFloat($(id).value) || 0);
+const fmt = n => isFinite(n) ? (n<0?'-$':'$') + Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}) : '—';
+let override = false;
+function syncRates(){
+  const r = squareRateFor($('plan').value, $('method').value);
+  if(!override){ $('pct').value = r.pct; $('fixed').value = r.fixed; }
+  $('rateHint').textContent = r.plan.label.split(' — ')[0] + ' · ' + r.method.label + ': ' + r.pct + '% + $' + r.fixed.toFixed(2) + (override ? ' (manual override active)' : '');
+  return r;
+}
+function calc(){
+  const r = syncRates();
+  const amount = num('amount'), pct = num('pct'), fixed = num('fixed');
+  const f = paymentFee({amount, pct, fixed});
+  const rev = reverseFee({targetNet:num('targetNet'), pct, fixed});
+  const m = squareMonthly({monthlyVolume:num('monthlyVolume'), avgTicket:num('avgTicket'), pct, fixed, planMonthly:r.plan.monthly});
+  $('rNet').textContent=fmt(f.net); $('rFee').textContent=fmt(f.fee);
+  $('rEffective').textContent=amount>0?(f.fee/amount*100).toFixed(2)+'%':'—';
+  $('rCharge').textContent=fmt(rev.charge);
+  $('rMonthly').textContent=fmt(m.totalFees); $('rMonthlyNet').textContent=fmt(m.net);
+  $('rAmount').textContent=fmt(amount);
+  const pp = paymentFee({amount, pct:PAYPAL[0].pct, fixed:PAYPAL[0].fixed});
+  const st = paymentFee({amount, pct:STRIPE.pct, fixed:STRIPE.fixed});
+  $('cmpSquareName').textContent='Square ('+r.plan.label.split(' — ')[0]+', '+r.method.label+')';
+  $('cmpSquareRate').textContent=pct+'% + $'+fixed.toFixed(2);
+  $('cmpSquareFee').textContent=fmt(f.fee); $('cmpSquareNet').textContent=fmt(f.net);
+  $('cmpPaypalFee').textContent=fmt(pp.fee); $('cmpPaypalNet').textContent=fmt(pp.net);
+  $('cmpStripeFee').textContent=fmt(st.fee); $('cmpStripeNet').textContent=fmt(st.net);
+  const best = [['Square',f.fee],['PayPal Checkout',pp.fee],['Stripe',st.fee]].sort((a,b)=>a[1]-b[1])[0];
+  const ip=$('interpret'); ip.classList.toggle('neg',f.net<0);
+  ip.textContent = amount<=0 ? 'Enter a payment amount to see Square fees.'
+    : 'On '+fmt(amount)+' Square takes '+fmt(f.fee)+' and you keep '+fmt(f.net)+'. At this amount '+best[0]+' is cheapest of the three ('+fmt(best[1])+' fee). Monthly, this setup costs '+fmt(m.totalFees)+' including the plan subscription.';
+}
+['plan','method'].forEach(id=>$(id).addEventListener('change',()=>{override=false;calc();}));
+['pct','fixed'].forEach(id=>$(id).addEventListener('input',()=>{override=true;calc();}));
+document.querySelectorAll('input').forEach(el=>{ if(el.id!=='pct'&&el.id!=='fixed') el.addEventListener('input',calc); });
+calc();
+</script>
+<div class="sticky-result" aria-hidden="true"><span>You keep</span><b data-mirror="rNet">—</b></div>
+</BaseLayout>

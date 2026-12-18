@@ -1,4 +1,5 @@
 // Shared pure calculation engines. All money in dollars, pct as percent (13.6 = 13.6%).
+export const ceil2 = n => !isFinite(n)?n:Math.ceil((n-1e-9)*100)/100; // minimum required ROAS rounds UP
 export const money = n => { if(!isFinite(n)) return n; const s=n<0?-1:1; return s*Math.round((Math.abs(n)+Number.EPSILON)*100)/100; };
 
 export function ebayFees({ total, pct, cap, pctAbove, perOrder, perOrderSmall, smallThreshold, insertion = 0, promotedPct = 0 }) {
@@ -68,4 +69,73 @@ export function breakEven({ fixedCosts, price, variableCost, targetProfit = 0, e
     unitsForTarget: Math.ceil((fixedCosts + targetProfit) / contribution), marginOfSafetyPct: null };
   if (expectedUnits) out.marginOfSafetyPct = money((expectedUnits - units) / expectedUnits * 100);
   return out;
+}
+
+// --- Phase 19 engines ---
+// Discount: successive discounts multiply, they do not add.
+// Seller profit: fees = price*feePct% + fixedFee (fixed only on a positive price).
+export function discountCalc({ originalPrice, discountPct, secondDiscountPct = 0, cost = 0, feePct = 0, fixedFee = 0 }) {
+  const d1 = Math.min(100, Math.max(0, discountPct));
+  const d2 = Math.min(100, Math.max(0, secondDiscountPct));
+  const afterFirst = originalPrice * (1 - d1 / 100);
+  const salePrice = afterFirst * (1 - d2 / 100);
+  const savings = originalPrice - salePrice;
+  const feeOn = p => p > 0 ? p * feePct / 100 + fixedFee : 0;
+  const profitBefore = originalPrice - feeOn(originalPrice) - cost;
+  const profitAfter = salePrice - feeOn(salePrice) - cost;
+  const multiplier = profitAfter > 0 && profitBefore > 0 ? profitBefore / profitAfter : Infinity;
+  return {
+    afterFirst: money(afterFirst), salePrice: money(salePrice), savings: money(savings),
+    effectivePct: originalPrice > 0 ? money(savings / originalPrice * 100) : 0,
+    feesAfter: money(feeOn(salePrice)),
+    profitBefore: money(profitBefore), profitAfter: money(profitAfter),
+    marginAfterPct: salePrice > 0 ? money(profitAfter / salePrice * 100) : 0,
+    // Multiplier and % increase both derive from the same unrounded ratio;
+    // the required multiplier rounds UP (never understates volume needed)
+    // and whole-unit sales round up too.
+    volumeMultiplier: isFinite(multiplier) ? ceil2(multiplier) : Infinity,
+    unitsPer100: isFinite(multiplier) ? Math.ceil(multiplier * 100 - 1e-9) : Infinity,
+    volumeIncreasePct: isFinite(multiplier) ? money((multiplier-1)*100) : Infinity,
+  };
+}
+// Percent off between two prices: how far the sale price sits below the original.
+export function percentOffBetween({ originalPrice, salePrice }) {
+  return originalPrice > 0 ? money((1 - salePrice / originalPrice) * 100) : 0;
+}
+export function originalPriceFromSale({ salePrice, discountPct, secondDiscountPct = 0 }) {
+  const keep = (1 - Math.min(100, Math.max(0, discountPct)) / 100) * (1 - Math.min(100, Math.max(0, secondDiscountPct)) / 100);
+  return keep <= 0 ? Infinity : money(salePrice / keep);
+}
+// Square monthly: percentage on volume + fixed fee per transaction + plan subscription.
+export function squareMonthly({ monthlyVolume, avgTicket, pct, fixed, planMonthly = 0 }) {
+  const transactions = avgTicket > 0 ? monthlyVolume / avgTicket : 0;
+  const processing = monthlyVolume * pct / 100 + transactions * fixed;
+  const total = processing + planMonthly;
+  return { transactions: money(transactions), processing: money(processing), planMonthly: money(planMonthly),
+    totalFees: money(total), net: money(monthlyVolume - total),
+    effectivePct: monthlyVolume > 0 ? money(total / monthlyVolume * 100) : 0 };
+}
+// Break-even ROAS. Contribution before ads per order:
+// kept revenue price*(1-returnRate) - product - shipping - fees on kept revenue
+// - fixed fee - expected return cost. Max CPA = contribution.
+// Break-even ROAS = price / contribution (gross revenue convention).
+export function roasCalc({ price, productCost = 0, shippingCost = 0, feePct = 0, fixedFee = 0,
+  returnRatePct = 0, returnCost = 0, targetProfitPerOrder = 0, adSpendPerOrder = 0 }) {
+  const r = Math.min(100, Math.max(0, returnRatePct)) / 100;
+  const keptRevenue = price * (1 - r);
+  const fees = keptRevenue * feePct / 100 + (price > 0 ? fixedFee : 0);
+  const contribution = keptRevenue - productCost - shippingCost - fees - r * returnCost;
+  const beRoas = contribution > 0 ? price / contribution : Infinity;
+  const targetDenom = contribution - targetProfitPerOrder;
+  const targetRoas = targetDenom > 0 ? price / targetDenom : Infinity;
+  return {
+    keptRevenue: money(keptRevenue), returnRevenueLoss: money(price*r), expectedReturnCost: money(r*returnCost), productCost: money(productCost), shippingCost: money(shippingCost), fees: money(fees), contribution: money(contribution),
+    contributionMarginPct: price > 0 ? money(contribution / price * 100) : 0,
+    breakEvenRoas: isFinite(beRoas) ? ceil2(beRoas) : Infinity,
+    breakEvenRoasPct: isFinite(beRoas) ? ceil2(beRoas) * 100 : Infinity,
+    targetRoas: isFinite(targetRoas) ? ceil2(targetRoas) : Infinity,
+    maxCpa: money(contribution),
+    actualRoas: adSpendPerOrder > 0 ? money(price / adSpendPerOrder) : null,
+    profitAfterAds: money(contribution - adSpendPerOrder),
+  };
 }

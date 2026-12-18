@@ -1,0 +1,90 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Faq from '../components/Faq.astro';
+import Related from '../components/Related.astro';
+const faqs = [
+["What is break-even ROAS?","Break-even ROAS is the return on ad spend at which advertising exactly pays for itself: revenue divided by ad spend where profit is zero. If an order contributes $40.10 before ads on a $100 price (after 5% expected returns), break-even ROAS is $100 ÷ $40.10 = 2.50× (250%, rounded up). Above that, ads make money; below it, they lose money on every order."],
+["How is break-even ROAS different from target ROAS?","Break-even ROAS only covers your costs. Target ROAS builds in the profit you want per order: price ÷ (contribution − target profit). Wanting $10 profit on the example above raises the required ROAS from 2.50× to 3.33×. Set bidding targets from target ROAS, not break-even, or you will optimise for zero profit."],
+["What is maximum CPA and how does it relate to ROAS?","Maximum profitable cost per acquisition is your contribution per order before ads — the most you can pay to acquire one order without losing money. It is the same maths from the other side: max CPA = price ÷ break-even ROAS. If contribution is $40.10, any CPA under $40.10 is profitable before overheads."],
+["Should returns be included in break-even ROAS?","Yes, if returns are material. A 5% return rate means only $95 of a $100 order is kept revenue, and return shipping adds expected cost. Ignoring returns understates break-even ROAS and makes campaigns look profitable when they are not. Enter your return rate and average return cost in the advanced section."],
+["Why is my break-even ROAS impossible or negative?","If product cost, shipping and fees already exceed the price, contribution is zero or negative and no ROAS can save the product — every order loses money before ads. The calculator shows this plainly instead of inventing a number. Fix price or costs first, then advertise."]];
+const jsonLd = [{"@context":"https://schema.org","@type":"WebApplication","name":"Break-even ROAS Calculator","url":"https://marginpine.com/break-even-roas-calculator/","applicationCategory":"BusinessApplication","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":faqs.map(([q,a])=>({"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}}))}];
+---
+<BaseLayout title="Break-even ROAS Calculator | MarginPine"
+ description="Calculate break-even and target ROAS, maximum profitable CPA and profit after ads from price, product and shipping costs, marketplace fees and expected returns."
+ path="/break-even-roas-calculator/" jsonLd={jsonLd}>
+<h1>Break-even ROAS Calculator</h1>
+<p class="lede">Find the return on ad spend at which advertising starts making money — from your real contribution per order after product cost, shipping, marketplace or payment fees and expected returns, not from revenue alone.</p>
+<div class="calc" aria-label="Break-even ROAS calculator">
+<div class="kpi-row" aria-hidden="true"><div class="kpi main"><span>Break-even ROAS</span><b data-mirror="rBeRoas">—</b></div><div class="kpi"><span>Maximum CPA</span><b data-mirror="rMaxCpa">—</b></div><div class="kpi"><span>Profit after ads / order</span><b data-mirror="rProfitAds">—</b></div></div>
+<div class="calc-main"><div class="grid">
+<div><label for="price">Selling price / order value ($)</label><input id="price" type="number" inputmode="decimal" min="0" step="0.01" value="100"></div>
+<div><label for="productCost">Product cost ($)</label><input id="productCost" type="number" inputmode="decimal" min="0" step="0.01" value="40"></div>
+<div><label for="shippingCost">Shipping cost to you ($)</label><input id="shippingCost" type="number" inputmode="decimal" min="0" step="0.01" value="5"></div>
+<div><label for="feePct">Marketplace / payment fees (% of price)</label><input id="feePct" type="number" inputmode="decimal" min="0" step="0.1" value="10"></div>
+<div><label for="adSpend">Ad spend per order / CPA ($)</label><input id="adSpend" type="number" inputmode="decimal" min="0" step="0.01" value="30"></div>
+<div><label for="targetProfit">Target profit per order ($)</label><input id="targetProfit" type="number" inputmode="decimal" min="0" step="0.01" value="10"></div>
+<details class="advanced"><summary>Returns &amp; fixed fees (defaults: 0% returns, $0 fixed fee)</summary><p class="hint">Defaults assume no returns. Add your return rate to include expected return losses in the breakdown.</p><div class="grid">
+<div><label for="returnRate">Return / refund rate (%)</label><input id="returnRate" type="number" inputmode="decimal" min="0" max="100" step="0.1" value="0"></div>
+<div><label for="returnCost">Cost per return ($)</label><input id="returnCost" type="number" inputmode="decimal" min="0" step="0.01" value="8"></div>
+<div><label for="fixedFee">Fixed fee per order ($)</label><input id="fixedFee" type="number" inputmode="decimal" min="0" step="0.01" value="0"></div>
+</div></details>
+</div>
+<div class="results" aria-live="polite"><table>
+<tr class="total"><td>Break-even ROAS</td><td id="rBeRoas">—</td></tr>
+<tr><td>Contribution before ads</td><td id="rContribution">—</td></tr>
+<tr><td>Kept revenue after returns</td><td id="rKept">—</td></tr><tr><td>− Product cost</td><td id="rProd">—</td></tr><tr><td>− Shipping cost</td><td id="rShip">—</td></tr><tr><td>− Marketplace / payment fees</td><td id="rFees">—</td></tr><tr><td>− Expected return cost</td><td id="rRetCost">—</td></tr><tr><td>Contribution margin</td><td id="rMargin">—</td></tr>
+<tr><td>Maximum profitable CPA</td><td id="rMaxCpa">—</td></tr>
+<tr><td>Target-profit ROAS</td><td id="rTargetRoas">—</td></tr>
+<tr><td>Your actual ROAS</td><td id="rActualRoas">—</td></tr>
+<tr><td>Profit after ads / order</td><td id="rProfitAds">—</td></tr>
+</table><p class="interpret" id="interpret" aria-live="polite"></p><p class="wtg"><strong>Where the money goes</strong></p><div class="calc-bar" data-bar-fee="rCosts" data-bar-base="rPrice" aria-hidden="true"><span class="kept"></span><span class="fees"></span></div><p class="bar-cap">Gold = costs, fees and expected returns as a share of price. Green = contribution available to pay for ads and profit.</p><span id="rCosts" hidden></span><span id="rPrice" hidden></span></div></div>
+<h2 style="grid-column:1/-1;font-size:1.2rem;margin:14px 0 0;padding-top:22px;border-top:1px solid var(--line)">What different margins demand from ads</h2>
+<table class="plain"><thead><tr><th>Contribution margin</th><th>Break-even ROAS</th><th>Max CPA on $100 order</th></tr></thead><tbody>
+<tr><td>20%</td><td>5.00× (500%)</td><td>$20.00</td></tr>
+<tr><td>30%</td><td>3.33× (333%)</td><td>$30.00</td></tr>
+<tr><td>40%</td><td>2.50× (250%)</td><td>$40.00</td></tr>
+<tr><td>50%</td><td>2.00× (200%)</td><td>$50.00</td></tr>
+<tr><td>60%</td><td>1.67× (167%)</td><td>$60.00</td></tr>
+</tbody></table>
+</div>
+<h2>ROAS is a margin question in disguise</h2>
+<p>Ad platforms report revenue per ad dollar, but revenue is not profit. What an order can spend on ads is its <strong>contribution</strong>: kept revenue after expected returns, minus product cost, shipping, channel fees and return costs. Break-even ROAS is simply the reciprocal of your contribution margin — a 40% margin needs 2.5× ROAS to break even, a 20% margin needs 5×. Sellers who set a universal "3× ROAS is good" target without checking margin routinely scale losing campaigns.</p>
+<p class="formula">Contribution = price × (1 − return rate) − product − shipping − fees − return rate × return cost<br>Break-even ROAS = price ÷ contribution<br>Target ROAS = price ÷ (contribution − target profit)<br>Maximum CPA = contribution</p>
+<h2>Worked example</h2>
+<p>A $100 product costs $40, ships for $5, carries 10% channel fees, and 5% of orders are returned at $8 each. Kept revenue is $95; fees on kept revenue are $9.50; expected return cost is $0.40. Contribution = $95 − $40 − $5 − $9.50 − $0.40 = <strong>$40.10</strong>, a 40.1% margin. Break-even ROAS = $100 ÷ $40.10 = <strong>2.50× (250%, rounded up)</strong>, and the most you can pay per acquired order is $40.10. Spending $30 per order gives an actual ROAS of 3.33× and $10.10 profit per order. To bank $10 profit on every order, target ROAS must be $100 ÷ ($40.10 − $10) = <strong>3.33× (rounded up)</strong> — which is the number to give your bidding strategy, not the break-even figure.</p>
+<h2>Using the result</h2>
+<p>Compare your platform-reported ROAS with break-even and target ROAS here, remembering platforms may credit revenue before returns. If actual ROAS sits between break-even and target, ads are profitable but below your profit goal — improve margin (price, fees, returns) or creative before raising budgets. Check unit margin with the <a href="/profit-margin-calculator/">profit margin calculator</a>, channel fees with the <a href="/ebay-fee-calculator/">eBay</a> and <a href="/etsy-fee-calculator/">Etsy</a> calculators, and overall volume needed with the <a href="/break-even-calculator/">break-even calculator</a>.</p>
+<Faq items={faqs} />
+<Related links={[["/profit-margin-calculator/","Profit Margin Calculator","The margin behind ROAS."],["/break-even-calculator/","Break-even Calculator","Units to cover fixed costs."],["/discount-calculator/","Discount Calculator","How sales change contribution."]]} />
+<script>
+import { roasCalc } from '../lib/calc.mjs';
+const $ = id => document.getElementById(id);
+const num = id => Math.max(0, parseFloat($(id).value) || 0);
+const fmt = n => isFinite(n) ? (n<0?'-$':'$') + Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}) : '—';
+const fmtRoas = n => isFinite(n) ? n.toFixed(2)+'× ('+Math.round(n*100)+'%)' : '—';
+function calc(){
+  const price=num('price');
+  const r = roasCalc({price,productCost:num('productCost'),shippingCost:num('shippingCost'),feePct:num('feePct'),fixedFee:num('fixedFee'),returnRatePct:num('returnRate'),returnCost:num('returnCost'),targetProfitPerOrder:num('targetProfit'),adSpendPerOrder:num('adSpend')});
+  $('rBeRoas').textContent=fmtRoas(r.breakEvenRoas);
+  $('rContribution').textContent=fmt(r.contribution); $('rKept').textContent=fmt(r.keptRevenue); $('rProd').textContent='−'+fmt(r.productCost).slice(0); $('rShip').textContent='−'+fmt(r.shippingCost); $('rFees').textContent='−'+fmt(r.fees); $('rRetCost').textContent='−'+fmt(r.expectedReturnCost);
+  $('rMargin').textContent=r.contributionMarginPct.toFixed(1)+'%';
+  $('rMaxCpa').textContent=fmt(r.maxCpa);
+  $('rTargetRoas').textContent=fmtRoas(r.targetRoas);
+  $('rActualRoas').textContent=r.actualRoas===null?'—':fmtRoas(r.actualRoas);
+  $('rProfitAds').textContent=fmt(r.profitAfterAds);
+  $('rCosts').textContent=fmt(Math.max(0,price-r.contribution));
+  $('rPrice').textContent=fmt(price);
+  const ip=$('interpret'); ip.classList.toggle('neg',r.contribution<=0||r.profitAfterAds<0);
+  ip.textContent = price<=0 ? 'Enter your price and costs to find break-even ROAS.'
+    : r.contribution<=0 ? 'Contribution is '+fmt(r.contribution)+' — this product loses money before ads, so no ROAS can make advertising profitable. Raise price or cut costs first.'
+    : !isFinite(r.targetRoas) ? 'Break-even ROAS is '+fmtRoas(r.breakEvenRoas)+', but your target profit per order meets or exceeds the '+fmt(r.contribution)+' contribution, so target ROAS is impossible at this price.'
+    : r.profitAfterAds<0 ? 'Your actual ROAS is below the '+fmtRoas(r.breakEvenRoas)+' break-even: you lose '+fmt(Math.abs(r.profitAfterAds))+' per order after ads. CPA must fall under '+fmt(r.maxCpa)+'.'
+    : 'Ads are profitable: actual ROAS beats the '+fmtRoas(r.breakEvenRoas)+' break-even, leaving '+fmt(r.profitAfterAds)+' per order. For your target profit, hold ROAS at or above '+fmtRoas(r.targetRoas)+'.';
+}
+document.querySelectorAll('input').forEach(el=>el.addEventListener('input',calc));
+calc();
+</script>
+<div class="sticky-result" aria-hidden="true"><span>Break-even ROAS</span><b data-mirror="rBeRoas">—</b></div>
+</BaseLayout>
