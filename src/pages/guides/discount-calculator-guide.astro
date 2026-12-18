@@ -1,0 +1,65 @@
+---
+import GuideLayout from '../../layouts/GuideLayout.astro';
+---
+<GuideLayout
+  title="Discount Guide: Percent Off & Seller Profit | MarginPine"
+  description="How percentage-off and double discounts really work, reversing a sale price to the original, and the extra volume a seller needs to keep profit after a discount."
+  path="/guides/discount-calculator-guide/"
+  heading="Discount Calculator Guide: Percentage Off, Double Discounts and Seller Profit">
+<p>A discount looks simple — take a percentage off — until a second discount stacks on top, a marketplace fee is charged on the reduced price, and the seller discovers the sale needs triple the volume just to stand still. This guide covers the three calculations that matter: what the customer pays, what the original price was, and what the discount does to seller profit.</p>
+<div class="cta-row"><a class="cta-btn" href="/discount-calculator/">Open Discount Calculator <span class="arr" aria-hidden="true">→</span></a></div>
+
+<h2>Percentage off, step by step</h2>
+<p>A percentage discount multiplies; it does not subtract a fixed amount. The sale price is what remains after the percentage is removed:</p>
+<div class="callout"><p><strong>Sale price = original price × (1 − discount %)</strong><br/>
+<strong>Savings = original price − sale price</strong><br/>
+<strong>Percent off between two prices = (1 − sale ÷ original) × 100</strong></p></div>
+<p>So 25% off an $80 item gives $80 × 0.75 = $60, saving $20. Working backwards, if a tag shows $60 after 25% off, the original was $60 ÷ 0.75 = $80. The reverse formula divides by what remains — a common error is adding 25% back onto $60, which gives $75, not $80, because the 25% was taken from the larger original amount.</p>
+
+<h2>Double discounts do not add up</h2>
+<p>"25% off, plus an extra 10% off at checkout" is not 35% off. The second discount applies to the already-reduced price:</p>
+<div class="table-wrap"><table class="plain">
+<thead><tr><th>Step</th><th>Calculation</th><th>Price</th></tr></thead>
+<tbody>
+<tr><td>Original price</td><td>—</td><td>$80.00</td></tr>
+<tr><td>After 25% off</td><td>$80 × 0.75</td><td>$60.00</td></tr>
+<tr><td>After extra 10% off</td><td>$60 × 0.90</td><td>$54.00</td></tr>
+<tr><td>Total savings</td><td>$80 − $54</td><td>$26.00</td></tr>
+<tr><td>Effective discount</td><td>$26 ÷ $80</td><td><strong>32.5%</strong>, not 35%</td></tr>
+</tbody></table></div>
+<p>The general rule: multiply the "keep" fractions. Keeping 75% then 90% keeps 0.75 × 0.90 = 67.5% of the original. Order does not matter — 10% then 25% lands on the same $54 — and the reverse works the same way: $54 ÷ (0.75 × 0.90) = $80. Stacked promotions are popular with retailers precisely because the headline percentages sound larger than the effective discount.</p>
+<div class="cta-row"><a class="cta-btn" href="/discount-calculator/">Open Discount Calculator <span class="arr" aria-hidden="true">→</span></a></div>
+
+<h2>What a discount does to seller profit</h2>
+<p>For sellers, the sale price is only half the story. Fees shrink with the price, but product cost does not — so profit falls much faster than revenue. Take the $80 item above with a $35 product cost, sold on eBay in a standard category without a store (13.6% + $0.40 per order):</p>
+<div class="table-wrap"><table class="plain">
+<thead><tr><th></th><th>At $80</th><th>At $54 (25% + 10% off)</th></tr></thead>
+<tbody>
+<tr><td>Sale price</td><td>$80.00</td><td>$54.00</td></tr>
+<tr><td>Marketplace fees</td><td>−$11.28</td><td>−$7.74</td></tr>
+<tr><td>Product cost</td><td>−$35.00</td><td>−$35.00</td></tr>
+<tr><td>Profit per unit</td><td><strong>$33.72</strong></td><td><strong>$11.26</strong></td></tr>
+<tr><td>Margin on price</td><td>42.2%</td><td>20.8%</td></tr>
+</tbody></table></div>
+<p>A 32.5% price cut destroyed two-thirds of the profit. To earn the same total profit at $11.26 per unit as at $33.72, volume must rise by a factor of $33.72 ÷ $11.26 ≈ <strong>3.00×</strong> — 300 units for every 100 you sell today, an increase of about <strong>+199.6%</strong>. That is the question every promotion should answer before it launches: is a tripling of volume realistic, or is the sale simply donating margin? Note the distinction between <em>total</em> required volume (3.00×) and the <em>increase</em> over today (+199.6%); confusing the two understates the hurdle by a full 100%.</p>
+
+<h2>Planning a promotion that pays</h2>
+<ul>
+<li><strong>Start from the floor:</strong> decide the minimum profit per unit you accept, then work backwards to the deepest discount that preserves it after fees.</li>
+<li><strong>Prefer smaller, single discounts:</strong> 20% off once is easier for customers to value — and for you to model — than stacked coupons with the same effective rate.</li>
+<li><strong>Watch fixed fees:</strong> per-order fixed fees ($0.40 on eBay, $0.25–$0.30 on payment processors) do not shrink with price, so they bite hardest on discounted low-ticket items. See our <a href="/guides/ebay-selling-fees/">eBay fees guide</a> for the current rates.</li>
+<li><strong>Check the break-even:</strong> a promotion that triples required volume also triples the units needed to cover fixed costs — run it through <a href="/guides/break-even-analysis/">break-even analysis</a> before committing.</li>
+<li><strong>Protect margin, not just price:</strong> if the goal is a target margin after the sale, price from cost using the fee-aware method in our <a href="/guides/markup-vs-margin/">markup vs margin guide</a>.</li>
+</ul>
+
+<h2>Frequently asked questions</h2>
+<details class="faq"><summary>Is 50% off plus 50% off free?</summary><p>No. The first half-price cut leaves 50% of the price; the second removes half of that remainder, leaving 25% of the original. Two successive 50% discounts equal 75% off in total.</p></details>
+<details class="faq"><summary>How do I find the original price from a sale price?</summary><p>Divide the sale price by the fraction you kept. At 25% off you kept 75%, so original = sale ÷ 0.75. With stacked discounts, divide by the product of both keep-fractions.</p></details>
+<details class="faq"><summary>Why does profit fall faster than the discount percentage?</summary><p>Because product cost is fixed per unit while revenue shrinks. Percentage fees scale down with price, but cost and fixed per-order fees do not, so they consume a growing share of each discounted sale.</p></details>
+
+<div class="cta"><h2>Model your sale before you run it</h2>
+<p>The <a href="/discount-calculator/">Discount Calculator</a> handles single and double discounts, percent-off between prices, reverse original-price math, and seller profit with marketplace fees and required volume. Cross-check the result with the <a href="/profit-margin-calculator/">Profit Margin Calculator</a> and <a href="/break-even-calculator/">Break-even Calculator</a>.</p><div class="cta-row"><a class="cta-btn" href="/discount-calculator/">Open Discount Calculator <span class="arr" aria-hidden="true">→</span></a></div></div>
+
+<h2>Sources</h2>
+<p class="sources">Discount arithmetic follows standard percentage definitions; successive discounts multiply keep-fractions. eBay fee rates in the example (13.6% + $0.40, standard category, no store) were checked December 18, 2026 against <a href="https://www.ebay.com/sellercenter/selling/start-selling-on-ebay/seller-fees" rel="noopener">eBay's official seller fees</a>. Always confirm current rates before pricing a promotion.</p>
+</GuideLayout>

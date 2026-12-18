@@ -1,0 +1,57 @@
+---
+import GuideLayout from '../../layouts/GuideLayout.astro';
+---
+<GuideLayout
+  title="Break-even ROAS Explained: Ad Spend Limits | MarginPine"
+  description="What break-even ROAS means, how to calculate it from price, costs and fees, maximum profitable CPA, target-profit ROAS, and how returns change the answer."
+  path="/guides/break-even-roas-explained/"
+  heading="Break-even ROAS Explained: How Much Can You Spend on Advertising?">
+<p>ROAS — return on ad spend — is revenue divided by advertising cost. A 4× ROAS means every $1 of ads produced $4 of revenue. That sounds healthy, but revenue is not profit: if the product, shipping and fees consume $95 of every $100 sale, even a 10× ROAS loses money. <strong>Break-even ROAS</strong> is the threshold your campaigns must beat before advertising earns anything at all, and it comes from your margins, not from a benchmark chart.</p>
+<div class="cta-row"><a class="cta-btn" href="/break-even-roas-calculator/">Open Break-even ROAS Calculator <span class="arr" aria-hidden="true">→</span></a></div>
+
+<h2>Start with contribution per order</h2>
+<p>The calculation begins with what one order contributes before advertising — the same contribution margin used in <a href="/guides/break-even-analysis/">break-even analysis</a>:</p>
+<div class="callout"><p><strong>Contribution = price − product cost − shipping − marketplace/payment fees</strong><br/>
+<strong>Break-even ROAS = price ÷ contribution</strong><br/>
+<strong>Maximum profitable CPA = contribution</strong> (the most you can pay to acquire one order)</p></div>
+<p>The logic is direct. If each $100 order leaves $45 before ads, you can spend up to $45 acquiring that order and still break even. Spending $45 to get $100 of revenue is a ROAS of 100 ÷ 45 ≈ 2.22× — and because a minimum required ROAS must never be understated, it is rounded <em>up</em> to <strong>2.23×</strong>. Any campaign below that line loses money on every order, however impressive the revenue looks in the ads dashboard.</p>
+
+<h2>Worked example: a $100 product</h2>
+<div class="table-wrap"><table class="plain">
+<thead><tr><th>Line</th><th>Amount</th></tr></thead>
+<tbody>
+<tr><td>Selling price</td><td>$100.00</td></tr>
+<tr><td>Product cost</td><td>−$40.00</td></tr>
+<tr><td>Shipping you absorb</td><td>−$5.00</td></tr>
+<tr><td>Marketplace/payment fees (10%)</td><td>−$10.00</td></tr>
+<tr><td>Contribution before ads</td><td><strong>$45.00</strong> (45% of price)</td></tr>
+<tr><td>Break-even ROAS ($100 ÷ $45, rounded up)</td><td><strong>2.23×</strong> (223%)</td></tr>
+<tr><td>Maximum profitable CPA</td><td>$45.00</td></tr>
+<tr><td>ROAS for $15 target profit/order ($100 ÷ $30, rounded up)</td><td><strong>3.34×</strong></td></tr>
+</tbody></table></div>
+<p>Suppose your ads currently deliver orders at a $25 cost per acquisition. Actual ROAS is $100 ÷ $25 = 4.00×, comfortably above the 2.23× break-even, and profit after ads is $45 − $25 = <strong>$20 per order</strong>. But note the target-profit line: to <em>keep</em> $15 per order you need ROAS of at least 3.34×. Campaigns between 2.23× and 3.34× are profitable yet below target — the zone where sellers often scale spend and wonder why profit does not follow revenue.</p>
+<div class="cta-row"><a class="cta-btn" href="/break-even-roas-calculator/">Open Break-even ROAS Calculator <span class="arr" aria-hidden="true">→</span></a></div>
+
+<h2>Returns quietly raise the bar</h2>
+<p>Returned orders refund revenue but rarely refund your costs. With a 5% return rate and an $8 cost per return (return shipping, inspection, repackaging), the example changes: kept revenue falls to $95, fees on kept revenue to $9.50, and expected return cost adds $0.40 per order. Contribution drops from $45.00 to <strong>$40.10</strong>, and break-even ROAS rises to $100 ÷ $40.10 = <strong>2.50×</strong>. A campaign performing at 2.35× looked profitable against the naive 2.23× threshold and is actually losing money. High-return categories — apparel, footwear, sized goods — must include this layer or their ROAS targets are fiction.</p>
+
+<h2>Reading ROAS like an owner</h2>
+<ul>
+<li><strong>Compare against your threshold, not a benchmark:</strong> a 2× ROAS is excellent for a 60%-contribution product and fatal for a 25% one. Generic "good ROAS" charts ignore your costs.</li>
+<li><strong>Watch CPA alongside ROAS:</strong> maximum CPA ($45 here) is often easier to manage in ad platforms than a ratio, especially when prices vary across products.</li>
+<li><strong>Discounts raise break-even ROAS:</strong> cutting price shrinks contribution faster than revenue, so sale periods need <em>better</em> ad efficiency, not just more spend. Model the interaction with our <a href="/guides/discount-calculator-guide/">discount guide</a>.</li>
+<li><strong>Fees belong in the math:</strong> marketplace and processing fees are real per-order costs. Use current rates from our <a href="/guides/ebay-selling-fees/">eBay</a>, <a href="/guides/etsy-fees-explained/">Etsy</a> and <a href="/guides/square-processing-fees/">Square</a> fee guides rather than guessing a round percentage.</li>
+<li><strong>Impossible targets exist:</strong> if target profit per order meets or exceeds contribution, no ROAS can achieve it — the denominator hits zero. Raise price, cut costs, or lower the target.</li>
+</ul>
+
+<h2>Frequently asked questions</h2>
+<details class="faq"><summary>Is break-even ROAS the same as break-even point?</summary><p>They share the contribution margin but answer different questions. Break-even point is the unit volume needed to cover fixed costs; break-even ROAS is the advertising efficiency needed for one order to cover its own costs. A shop needs both.</p></details>
+<details class="faq"><summary>Why is required ROAS rounded up?</summary><p>At exactly 2.22× the example spends $45.05 to acquire a $100 order with $45.00 contribution — a small loss. Rounding the minimum up to 2.23× guarantees the stated threshold truly breaks even.</p></details>
+<details class="faq"><summary>What if contribution is negative?</summary><p>Then no ROAS breaks even: each order loses money before advertising, and ads only accelerate the loss. Fix price or costs first; advertising cannot rescue negative unit economics.</p></details>
+
+<div class="cta"><h2>Calculate your ad spend ceiling</h2>
+<p>The <a href="/break-even-roas-calculator/">Break-even ROAS Calculator</a> itemizes contribution, break-even and target ROAS, maximum CPA and profit after ads, with optional returns. Pair it with the <a href="/break-even-calculator/">Break-even Calculator</a> for fixed-cost volume and the <a href="/profit-margin-calculator/">Profit Margin Calculator</a> for pricing.</p><div class="cta-row"><a class="cta-btn" href="/break-even-roas-calculator/">Open Break-even ROAS Calculator <span class="arr" aria-hidden="true">→</span></a></div></div>
+
+<h2>Sources</h2>
+<p class="sources">ROAS is defined as revenue divided by advertising spend, using gross order revenue as the numerator; contribution and CPA definitions follow standard unit-economics practice. Fee percentages in examples are illustrative — verify current platform rates, checked December 18, 2026, in our linked fee guides before setting campaign targets.</p>
+</GuideLayout>

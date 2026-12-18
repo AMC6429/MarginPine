@@ -1,0 +1,66 @@
+---
+import GuideLayout from '../../layouts/GuideLayout.astro';
+---
+<GuideLayout
+  title="Square Processing Fees Explained (US Rates) | MarginPine"
+  description="Square's US processing rates by plan and payment method — in-person, online, invoice and manually entered — with worked examples, monthly costs and plan break-even math."
+  path="/guides/square-processing-fees/"
+  heading="Square Processing Fees Explained: In-Person, Online and Invoice Payments">
+<p>Square charges no monthly fee on its Free plan, which makes it popular with market stalls, cafés and small online sellers — but "no monthly fee" is not "no fees." Every card payment carries a percentage plus a fixed cents amount, and the rate depends on <em>how</em> the card is taken and which plan you are on. This guide lays out the current US rates, what they cost on real tickets, and when a paid plan actually pays for itself.</p>
+<div class="cta-row"><a class="cta-btn" href="/square-fee-calculator/">Open Square Fee Calculator <span class="arr" aria-hidden="true">→</span></a></div>
+
+<h2>Current US rates by plan and method</h2>
+<p>Rates below were verified December 18, 2026 against Square's official US fee calculator page. Plans are per location: Free $0/month, Plus $49/month, Premium $149/month.</p>
+<div class="table-wrap"><table class="plain">
+<thead><tr><th>Payment method</th><th>Free ($0/mo)</th><th>Plus ($49/mo)</th><th>Premium ($149/mo)</th></tr></thead>
+<tbody>
+<tr><td>In person (tap, dip or swipe)</td><td>2.6% + 15¢</td><td>2.5% + 15¢</td><td>2.4% + 15¢</td></tr>
+<tr><td>Online payment</td><td>3.3% + 30¢</td><td>2.9% + 30¢</td><td>2.9% + 30¢</td></tr>
+<tr><td>Invoice (paid by card)</td><td>3.3% + 30¢</td><td>2.9% + 30¢</td><td>2.9% + 30¢</td></tr>
+<tr><td>Online via Payments API</td><td>2.9% + 30¢</td><td>2.9% + 30¢</td><td>2.9% + 30¢</td></tr>
+<tr><td>Manually entered / card on file</td><td>3.5% + 15¢</td><td>3.5% + 15¢</td><td>3.5% + 15¢</td></tr>
+</tbody></table></div>
+<p>Two patterns matter. First, <strong>card-present is cheapest</strong>: a tapped or dipped card is lower-risk for the processor than a typed-in number, so in-person rates undercut online and manual entry on every plan. Second, <strong>paid plans only discount some methods</strong> — manually entered payments cost 3.5% + 15¢ regardless of plan, and the Payments API rate is flat too. If most of your volume is keyed-in phone orders, a paid plan buys you features, not cheaper processing. Invoices paid by ACH bank transfer are priced separately at 1% (minimum $1, capped at $10 on Plus and Premium), which can be far cheaper than card on large invoices.</p>
+
+<h2>What the fees cost on a $100 payment</h2>
+<div class="table-wrap"><table class="plain">
+<thead><tr><th>Method (Free plan)</th><th>Fee on $100</th><th>You keep</th></tr></thead>
+<tbody>
+<tr><td>In person 2.6% + 15¢</td><td>$2.75</td><td>$97.25</td></tr>
+<tr><td>Online / invoice 3.3% + 30¢</td><td>$3.60</td><td>$96.40</td></tr>
+<tr><td>Payments API 2.9% + 30¢</td><td>$3.20</td><td>$96.80</td></tr>
+<tr><td>Manually entered 3.5% + 15¢</td><td>$3.65</td><td>$96.35</td></tr>
+</tbody></table></div>
+<p>The fixed cents portion punishes small tickets. On a $10 in-person sale the fee is 26¢ + 15¢ = 41¢, an effective 4.1% — much higher than the headline 2.6%. On a $500 sale it is $13.15, an effective 2.63%. If you need to <em>net</em> a specific amount after fees, reverse the formula: <strong>charge = (target + fixed fee) ÷ (1 − percentage)</strong>. To keep exactly $100 from an in-person Free-plan payment, charge ($100 + $0.15) ÷ 0.974 ≈ <strong>$102.82</strong>.</p>
+<div class="cta-row"><a class="cta-btn" href="/square-fee-calculator/">Open Square Fee Calculator <span class="arr" aria-hidden="true">→</span></a></div>
+
+<h2>Monthly cost and when a paid plan pays off</h2>
+<p>Monthly processing cost is the percentage applied to volume, plus the fixed fee multiplied by transaction count, plus any plan subscription. Consider $10,000 a month at a $50 average ticket (200 transactions), all in person:</p>
+<div class="table-wrap"><table class="plain">
+<thead><tr><th>Plan</th><th>Processing</th><th>Subscription</th><th>Total</th><th>Effective rate</th></tr></thead>
+<tbody>
+<tr><td>Free 2.6% + 15¢</td><td>$290</td><td>$0</td><td><strong>$290</strong></td><td>2.90%</td></tr>
+<tr><td>Plus 2.5% + 15¢</td><td>$280</td><td>$49</td><td>$329</td><td>3.29%</td></tr>
+<tr><td>Free, but online 3.3% + 30¢</td><td>$390</td><td>$0</td><td>$390</td><td>3.90%</td></tr>
+</tbody></table></div>
+<p>At this volume Plus saves only $10 in processing against a $49 subscription — a net loss of $39 a month. The in-person discount from Free to Plus is 0.1 percentage points, so processing savings alone cover the $49 subscription only above roughly <strong>$49,000 a month</strong> in card-present volume. Online volume flips faster: the 0.4-point online discount (3.3% → 2.9%) covers $49 at about $12,250 a month. Paid plans may still be worth it for features — inventory, team management, reporting — but buy them for features, not for fee savings you have not measured. The same caution applies when comparing processors generally; our <a href="/guides/paypal-vs-stripe-fees/">PayPal vs Stripe guide</a> shows how fixed fees change the answer by ticket size.</p>
+
+<h2>Practical ways to pay less</h2>
+<ul>
+<li><strong>Tap or dip instead of keying in:</strong> moving a payment from manual entry (3.5% + 15¢) to in-person (2.6% + 15¢) saves 90¢ per $100 on the Free plan.</li>
+<li><strong>Offer ACH on large invoices:</strong> 1% with a $10 cap on paid plans beats any card rate once an invoice passes a few hundred dollars.</li>
+<li><strong>Raise small-ticket efficiency:</strong> minimums, bundles or cash discounts where permitted reduce the fixed-fee drag on sub-$15 sales.</li>
+<li><strong>Re-check your plan quarterly:</strong> volume growth can quietly make Plus worthwhile — or a seasonal dip can make it wasteful. Model it with the calculator before switching.</li>
+</ul>
+
+<h2>Frequently asked questions</h2>
+<details class="faq"><summary>Does Square charge a monthly fee?</summary><p>The Free plan has no monthly subscription; you pay only per-transaction processing. Plus ($49/month) and Premium ($149/month) add features and lower some processing rates, per location.</p></details>
+<details class="faq"><summary>Why is online more expensive than in-person?</summary><p>Card-not-present payments carry higher fraud and chargeback risk, so processors price them higher. On Square's Free plan the gap is 3.3% + 30¢ online versus 2.6% + 15¢ in person.</p></details>
+<details class="faq"><summary>Are invoice payments charged at the online rate?</summary><p>Yes — invoices paid by card use the online rate (3.3% + 30¢ on Free, 2.9% + 30¢ on Plus/Premium). Invoices paid by ACH bank transfer are 1% with a $1 minimum and a $10 cap on paid plans.</p></details>
+
+<div class="cta"><h2>Run your own Square numbers</h2>
+<p>The <a href="/square-fee-calculator/">Square Fee Calculator</a> covers every plan and method above, forward and reverse, with a monthly model and a Square vs PayPal vs Stripe comparison. For marketplace sales, see the <a href="/ebay-fee-calculator/">eBay</a> and <a href="/etsy-fee-calculator/">Etsy</a> calculators.</p><div class="cta-row"><a class="cta-btn" href="/square-fee-calculator/">Open Square Fee Calculator <span class="arr" aria-hidden="true">→</span></a></div></div>
+
+<h2>Sources</h2>
+<p class="sources">All rates verified December 18, 2026 against Square's official US fee page, <a href="https://squareup.com/us/en/payments/fee-calculator" rel="noopener">squareup.com/us/en/payments/fee-calculator</a>. Square can change pricing; confirm current rates there before making plan decisions. ACH invoice pricing is documented on the same page and is not modelled in our calculator.</p>
+</GuideLayout>

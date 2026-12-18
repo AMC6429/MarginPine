@@ -5,6 +5,10 @@ const guides = [
   ['/guides/etsy-fees-explained/','Etsy Fees Explained: Transaction, Processing, Offsite Ads','The $0.20 listing fee, 6.5% transaction fee, payment processing, Offsite Ads, and how sales tax affects your fees.','Marketplace','/etsy-fee-calculator/'],
   ['/guides/paypal-vs-stripe-fees/','PayPal vs Stripe Fees: Which Costs Less?','Headline rates compared at $10, $50, $100 and $500, reverse-charge math, and why fixed fees punish small tickets.','Payments','/paypal-fee-calculator/'],
   ['/guides/markup-vs-margin/','Markup vs Margin: The Difference That Costs Sellers Money','Conversion tables, the classic pricing mistake, and fee-aware pricing that protects your target margin.','Pricing','/markup-calculator/'],
+  ['/guides/break-even-analysis/','Break-even Analysis: How Many Products Must You Sell?','Fixed vs variable costs, contribution margin, margin of safety, and target-profit volume with a worked $50 example.','Pricing','/break-even-calculator/'],
+  ['/guides/discount-calculator-guide/','Discount Guide: Percentage Off, Double Discounts, Seller Profit','Why stacked discounts do not add up, reversing sale prices, and the extra volume a promotion must generate.','Pricing','/discount-calculator/'],
+  ['/guides/square-processing-fees/','Square Processing Fees Explained: In-Person, Online, Invoice','Current US rates by plan and method, small-ticket fixed-fee drag, monthly costs, and when Plus pays for itself.','Payments','/square-fee-calculator/'],
+  ['/guides/break-even-roas-explained/','Break-even ROAS Explained: How Much Can You Spend on Ads?','Contribution-based ROAS thresholds, maximum profitable CPA, target-profit ROAS, and the returns adjustment.','Advertising','/break-even-roas-calculator/'],
 ];
 const jsonLd = {
   '@context':'https://schema.org','@type':'CollectionPage',
@@ -12,8 +16,8 @@ const jsonLd = {
   description:'Original fee guides for online sellers, with rates verified against official platform sources.',
 };
 ---
-<BaseLayout title="Seller Fee Guides — eBay, Etsy, PayPal, Stripe | MarginPine" description="Original guides to marketplace and payment fees for US sellers: eBay, Etsy, PayPal vs Stripe, and markup vs margin, with worked examples and official sources." path="/guides/" jsonLd={jsonLd}>
-<h1>Seller Fee Guides</h1>
+<BaseLayout title="Seller Guides — Fees, Pricing, Break-even, ROAS | MarginPine" description="Original guides for US sellers: eBay, Etsy, PayPal, Stripe and Square fees, markup vs margin, break-even analysis, discounts and break-even ROAS, with worked examples." path="/guides/" jsonLd={jsonLd}>
+<h1>Seller Fee &amp; Pricing Guides</h1>
 <p>Plain-language guides to what selling actually costs. Every fee rate is checked against the platform's official fee page, dated, and linked — and every guide connects to a free calculator so you can run your own numbers.</p>
 <div class="cards guides-cards">
 {guides.map(([href,title,desc,cat,calc]) => (

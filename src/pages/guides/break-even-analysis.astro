@@ -1,0 +1,64 @@
+---
+import GuideLayout from '../../layouts/GuideLayout.astro';
+---
+<GuideLayout
+  title="Break-even Analysis Guide: Units You Must Sell | MarginPine"
+  description="How break-even analysis works for online sellers: fixed vs variable costs, contribution margin, margin of safety, and a worked example with target-profit units."
+  path="/guides/break-even-analysis/"
+  heading="Break-even Analysis: How Many Products Must You Sell?">
+<p>Every seller has a number below which the month loses money. Break-even analysis finds it: the exact sales volume where total revenue covers total costs — no profit, no loss. Above that line, every additional sale contributes profit; below it, you are subsidizing the business. It is the simplest planning tool in small business, and for online sellers it answers practical questions like "can this product carry a $3,000 monthly cost base?" or "how much must this sale actually sell?"</p>
+<div class="cta-row"><a class="cta-btn" href="/break-even-calculator/">Open Break-even Calculator <span class="arr" aria-hidden="true">→</span></a></div>
+
+<h2>Fixed costs vs variable costs</h2>
+<p>The analysis starts by sorting every cost into two buckets:</p>
+<ul>
+<li><strong>Fixed costs</strong> do not change with each sale: rent or storage, software subscriptions, insurance, a part-time helper's base hours, loan payments. You owe them whether you sell 10 units or 1,000.</li>
+<li><strong>Variable costs</strong> attach to each unit: product cost, packaging, outbound shipping you absorb, and per-order marketplace and payment fees. Sell one more unit, pay them once more.</li>
+</ul>
+<p>Some costs are mixed — a marketplace store subscription is fixed, while the percentage fee on each order is variable. Split them honestly. The most common break-even mistake is treating a per-order fee as fixed, which flatters the result at high volumes and punishes you in reality.</p>
+
+<h2>The contribution margin formula</h2>
+<p>Each sale first has to cover its own variable costs. What remains is the <strong>contribution margin</strong> — the amount each unit contributes toward fixed costs, and then profit:</p>
+<div class="callout"><p><strong>Contribution per unit = price − variable cost per unit</strong><br/>
+<strong>Break-even units = fixed costs ÷ contribution per unit</strong><br/>
+Break-even revenue = break-even units × price. Always round units <em>up</em> — you cannot sell two-thirds of a product, and rounding down leaves you short.</p></div>
+<p>If contribution is zero or negative, no volume breaks even: every sale loses money before fixed costs are even considered. That is a pricing or sourcing problem, not a marketing problem, and selling more only loses more.</p>
+
+<h2>Worked example: a $50 product</h2>
+<p>Suppose you sell a product for $50. Product cost is $24, packaging and absorbed shipping $5, and marketplace plus payment fees average $3 per order — variable cost $32, so each sale contributes $18 (a 36% contribution margin). Your monthly fixed costs — storage, software, insurance, subscriptions — total $3,000.</p>
+<div class="table-wrap"><table class="plain">
+<thead><tr><th>Line</th><th>Amount</th></tr></thead>
+<tbody>
+<tr><td>Selling price</td><td>$50.00</td></tr>
+<tr><td>Variable cost per unit</td><td>−$32.00</td></tr>
+<tr><td>Contribution per unit</td><td>$18.00 (36%)</td></tr>
+<tr><td>Monthly fixed costs</td><td>$3,000</td></tr>
+<tr><td>Break-even units ($3,000 ÷ $18 = 166.67)</td><td><strong>167 units</strong></td></tr>
+<tr><td>Break-even revenue (167 × $50)</td><td>$8,350</td></tr>
+<tr><td>Units for $2,000 target profit (($3,000+$2,000) ÷ $18)</td><td><strong>278 units</strong></td></tr>
+</tbody></table></div>
+<p>So the shop must sell 167 units a month — about 6 a day — before it earns anything, and 278 units to clear a $2,000 profit. If you realistically expect 250 units, your <strong>margin of safety</strong> is (250 − 166.67) ÷ 250 ≈ <strong>33%</strong>: sales could fall by a third before you slip into loss. A thin margin of safety (under 10–15%) means one slow month or a fee increase wipes out profit.</p>
+<div class="cta-row"><a class="cta-btn" href="/break-even-calculator/">Open Break-even Calculator <span class="arr" aria-hidden="true">→</span></a></div>
+
+<h2>How price changes move the line</h2>
+<p>Because fixed costs are spread over contribution, small price changes move break-even volume a lot. Raising the example price from $50 to $60 lifts contribution from $18 to $28, and break-even falls from 167 to <strong>108 units</strong> — even though revenue at break-even also falls, from $8,350 to $6,480. The catch is demand: a higher price may sell fewer units. Break-even analysis does not predict demand; it tells you the volume each price <em>requires</em>, so you can judge which requirement is more believable. The same logic runs in reverse for discounts — a sale price needs proportionally more volume, which our <a href="/guides/discount-calculator-guide/">discount guide</a> works through.</p>
+
+<h2>Using break-even as a seller</h2>
+<ul>
+<li><strong>New product check:</strong> if break-even units exceed a realistic month of demand for the category, renegotiate cost or raise price before listing.</li>
+<li><strong>Ad budget ceiling:</strong> contribution per unit is also the most you can pay to acquire one order — the same number behind <a href="/guides/break-even-roas-explained/">break-even ROAS</a>.</li>
+<li><strong>Fee changes:</strong> when a marketplace raises percentage fees, variable cost rises and break-even volume rises with it. Re-run the math with current rates from our <a href="/guides/ebay-selling-fees/">eBay</a> and <a href="/guides/etsy-fees-explained/">Etsy</a> fee guides.</li>
+<li><strong>Multiple products:</strong> use a weighted-average contribution across your mix, or run the analysis per product line against its share of fixed costs.</li>
+</ul>
+
+<h2>Frequently asked questions</h2>
+<details class="faq"><summary>What if I sell several products at different margins?</summary><p>Compute each product's contribution, then weight by expected unit mix. If 60% of units contribute $18 and 40% contribute $10, average contribution is $14.80, and break-even units use that average. Re-check when the mix shifts.</p></details>
+<details class="faq"><summary>Should my own salary count as a fixed cost?</summary><p>If the business must pay you to be viable, yes — include a realistic owner's draw in fixed costs. Break-even without it only proves the business covers its bills, not that it supports you.</p></details>
+<details class="faq"><summary>Why round break-even units up?</summary><p>166 units × $18 = $2,988, which is $12 short of $3,000 fixed costs. Only the 167th unit crosses the line, so required volume is always the ceiling, never the nearest whole number.</p></details>
+
+<div class="cta"><h2>Find your break-even point</h2>
+<p>Enter fixed costs, price and variable cost in the <a href="/break-even-calculator/">Break-even Calculator</a> for units, revenue, margin of safety and target-profit volume. Pair it with the <a href="/profit-margin-calculator/">Profit Margin Calculator</a> to sanity-check pricing, and the <a href="/markup-calculator/">Markup Calculator</a> when setting prices from cost.</p><div class="cta-row"><a class="cta-btn" href="/break-even-calculator/">Open Break-even Calculator <span class="arr" aria-hidden="true">→</span></a></div></div>
+
+<h2>Sources</h2>
+<p class="sources">Formulas follow standard managerial-accounting definitions of contribution margin and break-even volume. Marketplace fee examples were checked December 18, 2026 against official platform fee pages linked in our <a href="/guides/ebay-selling-fees/">eBay fees guide</a> and <a href="/guides/etsy-fees-explained/">Etsy fees guide</a>. Figures are planning estimates, not accounting advice.</p>
+</GuideLayout>
