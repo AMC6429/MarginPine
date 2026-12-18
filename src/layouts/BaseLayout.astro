@@ -1,0 +1,83 @@
+---
+const { title, description, path = '/', jsonLd = null } = Astro.props;
+const canonical = new URL(path, 'https://marginpine.com').href;
+const tools = [
+  ['/ebay-fee-calculator/','eBay Fee Calculator'],
+  ['/etsy-fee-calculator/','Etsy Fee Calculator'],
+  ['/paypal-fee-calculator/','PayPal & Stripe Fees'],
+  ['/markup-calculator/','Markup Calculator'],
+  ['/profit-margin-calculator/','Profit Margin Calculator'],
+  ['/break-even-calculator/','Break-even Calculator'],
+];
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{title}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonical} />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="MarginPine" />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta name="twitter:card" content="summary" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 5 L85 55 H65 L90 90 H10 L35 55 H15 Z' fill='%23145c3a'/%3E%3C/svg%3E" />
+{jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+<style is:global>
+:root{--pine:#145c3a;--pine-dark:#0d3d27;--pine-soft:#e8f3ec;--ink:#1a2420;--muted:#5a6b62;--line:#d8e2db;--bg:#fbfcfb;--accent:#c98a1b}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+a{color:var(--pine)}header.site{background:var(--pine-dark);color:#fff}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+.brand{display:flex;align-items:center;gap:10px;padding:16px 0 4px;font-size:1.4rem;font-weight:800;color:#fff;text-decoration:none}
+.brand span{color:#9fd8b8}.tagline{color:#cfe6d8;font-size:.9rem;margin:0 0 10px}
+nav.tools{display:flex;flex-wrap:wrap;gap:6px;padding:0 0 16px}
+nav.tools a{color:#e8f3ec;text-decoration:none;padding:7px 12px;border:1px solid #2c6b4a;border-radius:999px;font-size:.9rem}
+nav.tools a:hover,nav.tools a[aria-current]{background:#fff;color:var(--pine-dark)}
+main{padding:28px 0 48px}h1{font-size:clamp(1.7rem,4vw,2.4rem);line-height:1.2;margin:.2em 0 .4em}
+h2{margin-top:1.8em;font-size:1.35rem}h3{margin-top:1.4em}
+.lede{font-size:1.08rem;color:var(--muted);max-width:46em}
+.calc{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;margin:24px 0;box-shadow:0 2px 10px rgba(20,92,58,.06)}
+.grid{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:640px){.grid{grid-template-columns:1fr 1fr}.grid3{grid-template-columns:1fr 1fr 1fr}}
+label{display:block;font-weight:600;font-size:.92rem;margin-bottom:4px}
+input,select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font-size:1rem;background:#fff}
+input:focus,select:focus{outline:2px solid var(--pine);outline-offset:1px}
+.hint{font-size:.82rem;color:var(--muted);font-weight:400}
+.results{background:var(--pine-soft);border-radius:10px;padding:16px;margin-top:18px}
+.results table{width:100%;border-collapse:collapse}
+.results td{padding:5px 0}.results td:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.results tr.total td{border-top:2px solid var(--pine);font-size:1.12rem;padding-top:9px}
+.big{font-size:1.6rem;font-weight:800;color:var(--pine-dark)}
+.cards{display:grid;grid-template-columns:1fr;gap:14px;margin:24px 0}
+@media(min-width:640px){.cards{grid-template-columns:1fr 1fr}}
+@media(min-width:900px){.cards{grid-template-columns:1fr 1fr 1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;text-decoration:none;color:var(--ink)}
+.card:hover{border-color:var(--pine)}.card h3{margin:0 0 6px;color:var(--pine-dark)}.card p{margin:0;color:var(--muted);font-size:.94rem}
+.note{background:#fff8ea;border:1px solid #ecd9ac;border-radius:10px;padding:14px 16px;font-size:.94rem}
+.formula{background:var(--pine-soft);border-radius:8px;padding:12px 16px;font-family:ui-monospace,monospace;font-size:.95rem;overflow-x:auto}
+details{border-bottom:1px solid var(--line);padding:10px 0}summary{font-weight:700;cursor:pointer}
+footer.site{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--muted);font-size:.9rem}
+footer.site nav{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:10px}
+table.plain{width:100%;border-collapse:collapse;margin:14px 0}table.plain th,table.plain td{border:1px solid var(--line);padding:8px 10px;text-align:left}
+table.plain th{background:var(--pine-soft)}
+</style>
+</head>
+<body>
+<header class="site"><div class="wrap">
+<a class="brand" href="/">Margin<span>Pine</span></a>
+<p class="tagline">Fee, margin and profit calculators for online sellers — free, no sign-up.</p>
+<nav class="tools" aria-label="Calculators">
+{tools.map(([href,label]) => <a href={href} aria-current={path===href?'page':undefined}>{label}</a>)}
+</nav></div></header>
+<main><div class="wrap"><slot /></div></main>
+<footer class="site"><div class="wrap">
+<nav aria-label="Footer">
+<a href="/">Home</a><a href="/privacy-policy/">Privacy Policy</a><a href="/terms/">Terms of Use</a><a href="/disclaimer/">Disclaimer</a>
+</nav>
+<p>MarginPine calculators are estimates for planning only. Platform fees change — always confirm current rates on the official fee pages linked from each calculator. Not financial advice.</p>
+<p>© {new Date().getFullYear()} MarginPine.</p>
+</div></footer>
+</body></html>

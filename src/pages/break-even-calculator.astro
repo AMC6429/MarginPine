@@ -1,0 +1,61 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Faq from '../components/Faq.astro';
+import Related from '../components/Related.astro';
+const faqs = [
+["How do I calculate break-even units?","Break-even units = fixed costs ÷ (price − variable cost per unit). The denominator is the contribution each sale makes toward fixed costs. With $1,000 fixed costs, a $50 price and $30 variable cost, contribution is $20 and break-even is exactly 50 units."],
+["What counts as fixed vs variable cost?","Fixed costs stay the same regardless of sales: store subscriptions, software, rent, insurance, your base salary. Variable costs scale with each order: item cost, shipping, packaging, and percentage-based marketplace and payment fees. Put per-order fees into variable cost — at 13.6% of a $50 price that is $6.80 per unit, which changes break-even a lot."],
+["What is margin of safety?","Margin of safety is how far expected sales sit above break-even, as a percentage. Expecting 100 units against a 50-unit break-even gives a 50% margin of safety: sales could halve before you lose money. It is the simplest risk gauge for a small shop."],
+["How many units for a target profit, not just break-even?","Add the target profit to fixed costs and divide by contribution: ($1,000 + $500) ÷ $20 = 75 units. The calculator shows this alongside break-even so you can plan for income, not just survival."]];
+const jsonLd = [{"@context":"https://schema.org","@type":"WebApplication","name":"Break-even Calculator","url":"https://marginpine.com/break-even-calculator/","applicationCategory":"BusinessApplication","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":faqs.map(([q,a])=>({"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}}))}];
+---
+<BaseLayout title="Break-even Calculator — Units, Revenue & Margin of Safety | MarginPine"
+ description="Calculate break-even units and revenue, contribution margin, margin of safety and units needed for a target profit. Built for online sellers' cost structures."
+ path="/break-even-calculator/" jsonLd={jsonLd}>
+<h1>Break-even Calculator</h1>
+<p class="lede">How many orders must you sell before the shop pays for itself? Enter monthly fixed costs, price and per-unit variable cost — including marketplace fees — to get break-even units, revenue, margin of safety and the volume needed for a target profit.</p>
+<div class="calc" aria-label="Break-even calculator">
+<div class="grid">
+<div><label for="fixed">Fixed costs per month ($)</label><input id="fixed" type="number" inputmode="decimal" min="0" step="0.01" value="1000"></div>
+<div><label for="price">Selling price per unit ($)</label><input id="price" type="number" inputmode="decimal" min="0" step="0.01" value="50"></div>
+<div><label for="variable">Variable cost per unit ($)</label><input id="variable" type="number" inputmode="decimal" min="0" step="0.01" value="30"><span class="hint">Item + shipping + per-order fees.</span></div>
+<div><label for="target">Target monthly profit ($)</label><input id="target" type="number" inputmode="decimal" min="0" step="0.01" value="500"></div>
+<div><label for="expected">Expected units per month</label><input id="expected" type="number" inputmode="decimal" min="0" step="1" value="100"></div>
+</div>
+<div class="results" aria-live="polite"><table>
+<tr><td>Contribution per unit</td><td id="rContrib">—</td></tr>
+<tr><td>Contribution margin</td><td id="rContribPct">—</td></tr>
+<tr class="total"><td>Break-even units</td><td id="rUnits">—</td></tr>
+<tr><td>Break-even revenue</td><td id="rRevenue">—</td></tr>
+<tr><td>Units for target profit</td><td id="rTargetUnits">—</td></tr>
+<tr><td>Margin of safety at expected volume</td><td id="rSafety">—</td></tr>
+</table></div>
+</div>
+<h2>How break-even works</h2>
+<p>Every sale contributes <strong>price minus variable cost</strong> toward your fixed costs. Break-even is the volume at which those contributions exactly cover the fixed costs — below it you lose money, above it each extra unit drops its full contribution into profit. For online sellers the trap is variable cost: marketplace percentage fees, payment processing, shipping and packaging all scale per order and must be included, or break-even looks far easier than it is.</p>
+<p class="formula">Contribution = price − variable cost per unit<br>Break-even units = fixed costs ÷ contribution<br>Margin of safety = (expected units − break-even units) ÷ expected units × 100</p>
+<h2>Worked example</h2>
+<p>Fixed costs $1,000/month (store subscription, software, storage, ads base), price $50, variable cost $30 per unit. Contribution is $20 (40% of price), so break-even is $1,000 ÷ $20 = <strong>50 units</strong>, or $2,500 revenue. For $500 profit you need 75 units. If you realistically expect 100 units, your margin of safety is 50%. Now add eBay's 13.6% fee on the $50 price ($6.80) to variable cost: contribution falls to $13.20 and break-even jumps to 76 units — fees move break-even more than most sellers expect.</p>
+<h2>Feed it real numbers</h2>
+<p>Get per-order fees from the <a href="/ebay-fee-calculator/">eBay</a> or <a href="/etsy-fee-calculator/">Etsy</a> calculator, check your per-unit economics in the <a href="/profit-margin-calculator/">margin calculator</a>, and if break-even volume looks unreachable, revisit price with the <a href="/markup-calculator/">markup calculator</a> before chasing volume.</p>
+<Faq items={faqs} />
+<Related links={[["/profit-margin-calculator/","Profit Margin Calculator","Per-unit margin after fees."],["/ebay-fee-calculator/","eBay Fee Calculator","Monthly shop fee model."],["/markup-calculator/","Markup Calculator","Raise price from cost."]]} />
+<script>
+import { breakEven } from '../lib/calc.mjs';
+const $ = id => document.getElementById(id);
+const num = id => Math.max(0, parseFloat($(id).value) || 0);
+const fmt = n => isFinite(n) ? '$' + n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}) : 'Never — price ≤ variable cost';
+function calc(){
+  const r = breakEven({fixedCosts:num('fixed'),price:num('price'),variableCost:num('variable'),targetProfit:num('target'),expectedUnits:num('expected')});
+  $('rContrib').textContent=fmt(r.contribution);
+  $('rContribPct').textContent=(r.contributionMarginPct ?? 0).toFixed(2)+'%';
+  $('rUnits').textContent=isFinite(r.units)?r.units.toLocaleString():'Never';
+  $('rRevenue').textContent=fmt(r.revenue);
+  $('rTargetUnits').textContent=isFinite(r.unitsForTarget)?r.unitsForTarget.toLocaleString():'Never';
+  $('rSafety').textContent=r.marginOfSafetyPct===null?'—':r.marginOfSafetyPct.toFixed(1)+'%';
+}
+document.querySelectorAll('input').forEach(el=>el.addEventListener('input',calc));
+calc();
+</script>
+</BaseLayout>

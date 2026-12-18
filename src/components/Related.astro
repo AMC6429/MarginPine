@@ -1,0 +1,5 @@
+---
+const { links } = Astro.props;
+---
+<h2>Related calculators</h2>
+<div class="cards">{links.map(([href,t,d]) => <a class="card" href={href}><h3>{t}</h3><p>{d}</p></a>)}</div>

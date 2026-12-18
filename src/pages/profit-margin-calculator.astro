@@ -1,0 +1,59 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Faq from '../components/Faq.astro';
+import Related from '../components/Related.astro';
+const faqs = [
+["How do I calculate profit margin?","Margin = (selling price − cost) ÷ selling price × 100. A $100 price with $60 cost gives $40 profit and a 40% margin. Note the divisor is price, not cost — dividing by cost gives markup instead (66.7% in this example)."],
+["What is a good profit margin for an online seller?","It depends on category and volume, but after marketplace fees many healthy small sellers net 15–30%. The key word is after: a 40% gross margin on eBay at 13.6% fees is really about 26% before shipping and overheads. This calculator's fee-aware net margin is the number to manage."],
+["How do I price for a target margin after fees?","Required price = cost ÷ (1 − target margin% − fee%). For a $60 cost, 30% target net margin and 13.6% fees: $60 ÷ 0.564 = $106.38. Enter your target below and the calculator does it for you."],
+["Gross margin vs net margin — what is included here?","Gross margin here is price minus item cost. Net margin additionally subtracts the selling-fee percentage you enter. Shipping, packaging, advertising and overheads are not included unless you add them to the cost field — for a full picture, combine this with the marketplace calculators and break-even analysis."]];
+const jsonLd = [{"@context":"https://schema.org","@type":"WebApplication","name":"Profit Margin Calculator","url":"https://marginpine.com/profit-margin-calculator/","applicationCategory":"BusinessApplication","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":faqs.map(([q,a])=>({"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}}))}];
+---
+<BaseLayout title="Profit Margin Calculator — Fee-Aware Net Margin & Target Price | MarginPine"
+ description="Calculate gross and fee-aware net profit margin, the equivalent markup, and the exact price needed to hit a target margin after marketplace fees."
+ path="/profit-margin-calculator/" jsonLd={jsonLd}>
+<h1>Profit Margin Calculator</h1>
+<p class="lede">Margin is the percentage of each sale you actually keep — so it must be calculated <em>after</em> the marketplace or payment provider takes its cut. This calculator shows gross margin, fee-aware net margin, and the price required to hit your target.</p>
+<div class="calc" aria-label="Profit margin calculator">
+<div class="grid">
+<div><label for="price">Selling price ($)</label><input id="price" type="number" inputmode="decimal" min="0" step="0.01" value="100"></div>
+<div><label for="cost">Cost ($)</label><input id="cost" type="number" inputmode="decimal" min="0" step="0.01" value="60"></div>
+<div><label for="feePct">Selling fees (% of price)</label><input id="feePct" type="number" inputmode="decimal" min="0" step="0.1" value="13.6"><span class="hint">eBay most categories 13.6 · Etsy ≈9.5 · PayPal 3.49</span></div>
+<div><label for="target">Target net margin (%)</label><input id="target" type="number" inputmode="decimal" min="0" step="0.1" value="30"></div>
+</div>
+<div class="results" aria-live="polite"><table>
+<tr><td>Gross profit</td><td id="rProfit">—</td></tr>
+<tr><td>Gross margin</td><td id="rMargin">—</td></tr>
+<tr><td>Equivalent markup on cost</td><td id="rMarkup">—</td></tr>
+<tr><td>Selling fees</td><td id="rFee">—</td></tr>
+<tr class="total"><td>Net profit after fees</td><td id="rNet">—</td></tr>
+<tr><td>Net margin after fees</td><td id="rNetMargin">—</td></tr>
+<tr><td>Price needed for target net margin</td><td id="rTargetPrice">—</td></tr>
+</table></div>
+</div>
+<h2>The formulas</h2>
+<p class="formula">Gross margin = (price − cost) ÷ price × 100<br>Net margin = gross margin − fee%<br>Required price = cost ÷ (1 − target margin% − fee%)</p>
+<p>The required-price formula is where sellers most often go wrong. Adding your target margin and the fee percentage on top of cost — $60 × 1.436 = $86.16 in the example below — does not deliver a 30% margin, because both the margin and the fee are percentages of the final price, not of cost. Dividing by (1 − margin − fee) is the correct gross-up.</p>
+<h2>Worked example</h2>
+<p>Price $100, cost $60, eBay fees 13.6%. Gross profit is $40 and gross margin 40% (a 66.7% markup). Fees take $13.60, leaving net profit <strong>$26.40</strong> and a net margin of <strong>26.4%</strong>. To net a full 30% after fees at the same cost, the required price is $60 ÷ (1 − 0.30 − 0.136) = <strong>$106.38</strong> — over $6 more than the current price, which is exactly the kind of gap that silently erodes a shop's income.</p>
+<h2>Using margin with the channel calculators</h2>
+<p>Get your exact fee percentage from the <a href="/ebay-fee-calculator/">eBay</a> or <a href="/etsy-fee-calculator/">Etsy</a> calculator (remember fixed per-order fees make the effective percentage higher on cheap items), or <a href="/paypal-fee-calculator/">PayPal/Stripe</a> for direct sales. Pricing from cost instead? Start with the <a href="/markup-calculator/">markup calculator</a> and convert.</p>
+<Faq items={faqs} />
+<Related links={[["/markup-calculator/","Markup Calculator","Cost-plus pricing and conversion."],["/ebay-fee-calculator/","eBay Fee Calculator","Your exact fee percentage."],["/break-even-calculator/","Break-even Calculator","Margin meets volume."]]} />
+<script>
+import { marginCalc } from '../lib/calc.mjs';
+const $ = id => document.getElementById(id);
+const num = id => Math.max(0, parseFloat($(id).value) || 0);
+const fmt = n => isFinite(n) ? '$' + n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}) : 'Not possible';
+function calc(){
+  const r = marginCalc({price:num('price'),cost:num('cost'),feePct:num('feePct'),targetMarginPct:num('target')});
+  $('rProfit').textContent=fmt(r.profit); $('rMargin').textContent=r.marginPct.toFixed(2)+'%';
+  $('rMarkup').textContent=r.markupPct.toFixed(2)+'%'; $('rFee').textContent=fmt(r.fee);
+  $('rNet').textContent=fmt(r.netProfit); $('rNetMargin').textContent=r.netMarginPct.toFixed(2)+'%';
+  $('rTargetPrice').textContent=fmt(r.priceForTarget);
+}
+document.querySelectorAll('input').forEach(el=>el.addEventListener('input',calc));
+calc();
+</script>
+</BaseLayout>

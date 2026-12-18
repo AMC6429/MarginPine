@@ -1,0 +1,23 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+const jsonLd = {"@context":"https://schema.org","@type":"WebSite","name":"MarginPine","url":"https://marginpine.com/"};
+---
+<BaseLayout title="MarginPine — eBay, Etsy, PayPal & Margin Calculators for Sellers"
+ description="Free calculators for US online sellers: eBay and Etsy fees, PayPal and Stripe fees with reverse mode, markup, profit margin and break-even. Monthly profit modelling included."
+ path="/" jsonLd={jsonLd}>
+<h1>Know your real profit before you list</h1>
+<p class="lede">MarginPine is a set of free calculators built for e-commerce sellers and small online businesses. Marketplace and payment fees quietly take 10–20% of every sale — these tools show exactly what you keep, per order and per month, using fee tables checked against official platform pages.</p>
+<div class="cards">
+<a class="card" href="/ebay-fee-calculator/"><h3>eBay Fee &amp; Profit Calculator</h3><p>Final value fees by category, store vs no-store rates, promoted listings and monthly shop profit.</p></a>
+<a class="card" href="/etsy-fee-calculator/"><h3>Etsy Fee &amp; Profit Calculator</h3><p>Listing, transaction and payment processing fees, offsite ads, and monthly shop modelling.</p></a>
+<a class="card" href="/paypal-fee-calculator/"><h3>PayPal Fee Calculator</h3><p>What PayPal takes — and reverse mode: what to charge to net your target. Stripe comparison included.</p></a>
+<a class="card" href="/markup-calculator/"><h3>Markup Calculator</h3><p>Turn cost into price with a target markup, convert markup to margin, and allow for marketplace fees.</p></a>
+<a class="card" href="/profit-margin-calculator/"><h3>Profit Margin Calculator</h3><p>Gross and fee-aware net margin, the markup hiding inside your margin, and price needed for a target.</p></a>
+<a class="card" href="/break-even-calculator/"><h3>Break-even Calculator</h3><p>Units and revenue needed to cover fixed costs, margin of safety, and units for a target profit.</p></a>
+</div>
+<h2>Why sellers use MarginPine</h2>
+<p>Most fee calculators answer one question: "what is the fee on this sale?" That is only half the picture. A store subscription that looks expensive can pay for itself through lower final value fees; a healthy 50% markup can shrink to a thin margin once a marketplace takes its percentage; and the price you need to charge to actually receive $100 through PayPal is not $100 plus the fee on $100. Each MarginPine tool is built around those second-order questions: monthly real-shop modelling, fee-aware margin and markup, and reverse calculations.</p>
+<p>Every fee table shows its official source and the date it was last checked, and every rate is an editable input — if your category, store tier or country differs, override the rate and the maths still works. Calculations run entirely in your browser; nothing you type is sent anywhere.</p>
+<h2>Start with your marketplace</h2>
+<p>Selling on eBay? Start with the <a href="/ebay-fee-calculator/">eBay fee calculator</a>, then check the same item on the <a href="/etsy-fee-calculator/">Etsy fee calculator</a> to compare channels. Invoicing clients directly? The <a href="/paypal-fee-calculator/">PayPal fee calculator</a> shows your net and what to charge. Setting prices from scratch? Work from cost with the <a href="/markup-calculator/">markup calculator</a>, sanity-check the result with the <a href="/profit-margin-calculator/">profit margin calculator</a>, and confirm the volume you need with the <a href="/break-even-calculator/">break-even calculator</a>.</p>
+</BaseLayout>

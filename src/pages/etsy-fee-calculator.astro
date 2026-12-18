@@ -1,0 +1,80 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Faq from '../components/Faq.astro';
+import Related from '../components/Related.astro';
+import { FEES_CHECKED } from '../lib/fees.mjs';
+const faqs = [
+["What fees does Etsy charge per sale?","Three core fees: a $0.20 listing fee per item (renewed every 4 months or on sale), a 6.5% transaction fee on the item price plus shipping charged, and payment processing of 3% + $0.25 on the order total for US sellers. Rates checked "+FEES_CHECKED+" against Etsy's official Fees & Payments Policy."],
+["Does Etsy charge fees on shipping?","Yes — the 6.5% transaction fee and the 3% processing fee both apply to shipping you charge the buyer, not just the item price. Building shipping into the item price with 'free shipping' does not avoid the percentage; it just moves it."],
+["What are Etsy offsite ads fees?","When a sale comes through Etsy's offsite advertising, an extra 12% (shops under $10,000/year, can opt out) or 15% (shops at or above $10,000/year, mandatory) is charged on the order total. Toggle it in the calculator to see how an ads-driven sale changes your profit."],
+["How much do listing renewals cost per month?","Each active listing costs $0.20 every 4 months, and renews automatically when an item sells. A shop with 100 listings pays about $5/month in renewals before any sales — the monthly model below includes this."]];
+const jsonLd = [{"@context":"https://schema.org","@type":"WebApplication","name":"Etsy Fee & Profit Calculator","url":"https://marginpine.com/etsy-fee-calculator/","applicationCategory":"BusinessApplication","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":faqs.map(([q,a])=>({"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}}))}];
+---
+<BaseLayout title="Etsy Fee Calculator — Transaction, Processing & Monthly Profit | MarginPine"
+ description="Calculate Etsy listing, transaction and payment processing fees, offsite ads impact and monthly shop profit. Fee table checked Dec 18, 2026."
+ path="/etsy-fee-calculator/" jsonLd={jsonLd}>
+<h1>Etsy Fee &amp; Profit Calculator</h1>
+<p class="lede">Etsy stacks three fees on every sale — listing, transaction and payment processing — and a fourth when offsite ads bring the buyer. This calculator itemises all of them and models your whole shop month, renewals included.</p>
+<div class="calc" aria-label="Etsy fee calculator">
+<div class="grid">
+<div><label for="price">Item price ($)</label><input id="price" type="number" inputmode="decimal" min="0" step="0.01" value="25"></div>
+<div><label for="shipCharged">Shipping charged to buyer ($)</label><input id="shipCharged" type="number" inputmode="decimal" min="0" step="0.01" value="5"></div>
+<div><label for="itemCost">Your item / materials cost ($)</label><input id="itemCost" type="number" inputmode="decimal" min="0" step="0.01" value="10"></div>
+<div><label for="shipCost">Your shipping cost ($)</label><input id="shipCost" type="number" inputmode="decimal" min="0" step="0.01" value="4.50"></div>
+<div><label for="offsite">Offsite ads</label><select id="offsite"><option value="0">No offsite ads fee</option><option value="15">15% (under $10k in 365 days)</option><option value="12">12% ($10k+ in 365 days)</option></select></div>
+<div><label for="transactionPct">Transaction fee (%) <span class="hint">editable</span></label><input id="transactionPct" type="number" inputmode="decimal" min="0" step="0.1" value="6.5"></div>
+</div>
+<div class="results" aria-live="polite"><table>
+<tr><td>Order total (fee base)</td><td id="rTotal">—</td></tr>
+<tr><td>Listing fee</td><td id="rListing">—</td></tr>
+<tr><td>Transaction fee</td><td id="rTrans">—</td></tr>
+<tr><td>Payment processing (3% + $0.25)</td><td id="rProc">—</td></tr>
+<tr><td>Offsite ads fee</td><td id="rOff">—</td></tr>
+<tr><td>Total Etsy fees</td><td id="rFees">—</td></tr>
+<tr class="total"><td>Your net profit</td><td id="rNet">—</td></tr>
+</table></div>
+<h3>Monthly shop model</h3>
+<div class="grid grid3">
+<div><label for="orders">Orders per month</label><input id="orders" type="number" inputmode="decimal" min="0" step="1" value="40"></div>
+<div><label for="listings">Active listings</label><input id="listings" type="number" inputmode="decimal" min="0" step="1" value="100"></div>
+<div><label for="otherCosts">Other monthly costs ($)</label><input id="otherCosts" type="number" inputmode="decimal" min="0" step="0.01" value="0"></div>
+</div>
+<div class="results" aria-live="polite"><table>
+<tr><td>Monthly revenue</td><td id="mRevenue">—</td></tr>
+<tr><td>Monthly Etsy fees (incl. renewals)</td><td id="mFees">—</td></tr>
+<tr class="total"><td>Monthly net profit</td><td id="mNet">—</td></tr>
+</table></div>
+</div>
+<p class="note">Fee table checked {FEES_CHECKED} against Etsy's official <a href="https://help.etsy.com/hc/en-us/articles/115014483627-What-are-the-Fees-and-Taxes-for-Selling-on-Etsy" rel="noopener">Fees &amp; Payments Policy</a> (US seller rates). Processing rates differ by country — override the transaction rate above if yours differs.</p>
+<h2>How Etsy fees work</h2>
+<p>Etsy charges a <strong>$0.20 listing fee</strong> per item, renewed every four months and whenever an item sells. On a sale, a <strong>6.5% transaction fee</strong> applies to the item price plus shipping charged, and <strong>payment processing</strong> adds 3% + $0.25 on the order total for US sellers. If the buyer arrived via Etsy's offsite ads, a further 15% is charged if your shop made under $10,000 in the past 365 days, or 12% if it made $10,000 or more, capped at $100 per order. Regulatory and currency-conversion fees can apply outside the US.</p>
+<p class="formula">Total fees = $0.20 + 6.5% × (price + shipping) + 3% × order total + $0.25 (+ offsite %)<br>Net profit = price + shipping charged − fees − item cost − shipping cost</p>
+<h2>Worked example</h2>
+<p>A $25 handmade item with $5 shipping charged: order total $30. Listing $0.20, transaction fee 6.5% × $30 = $1.95, processing 3% × $30 + $0.25 = $1.15. Total fees <strong>$3.30</strong> — 11% of the order. If materials cost $10 and postage $4.50, net profit is $30 − $3.30 − $14.50 = <strong>$12.20</strong>. If that sale came through offsite ads at 15% (a shop under $10k), another $4.50 disappears and profit falls to $7.70.</p>
+<h2>Etsy vs eBay</h2>
+<p>Etsy's combined percentage (9.5% before offsite ads) is lower than eBay's 13.6% most-categories rate, but Etsy's audience expects handmade, vintage or craft supplies, and offsite ads can erase the advantage on ads-driven orders. Compare your item on the <a href="/ebay-fee-calculator/">eBay fee calculator</a>, and protect your margin either way with the <a href="/profit-margin-calculator/">profit margin calculator</a>.</p>
+<Faq items={faqs} />
+<Related links={[["/ebay-fee-calculator/","eBay Fee Calculator","Compare channel fees on the same item."],["/markup-calculator/","Markup Calculator","Price from cost with fees allowed for."],["/break-even-calculator/","Break-even Calculator","Orders needed to cover monthly costs."]]} />
+<script>
+import { etsyFees } from '../lib/calc.mjs';
+const $ = id => document.getElementById(id);
+const num = id => Math.max(0, parseFloat($(id).value) || 0);
+const fmt = n => isFinite(n) ? '$' + n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}) : '—';
+function calc(){
+  const r = etsyFees({ price:num('price'), shippingCharged:num('shipCharged'),
+    transactionPct:num('transactionPct'), offsiteAdsPct:num('offsite') });
+  const net = r.orderTotal - r.totalFees - num('itemCost') - num('shipCost');
+  $('rTotal').textContent=fmt(r.orderTotal); $('rListing').textContent=fmt(r.listing);
+  $('rTrans').textContent=fmt(r.transaction); $('rProc').textContent=fmt(r.processing);
+  $('rOff').textContent=fmt(r.offsite); $('rFees').textContent=fmt(r.totalFees);
+  $('rNet').textContent=fmt(net);
+  const orders=num('orders'), renewals=num('listings')*0.20/4;
+  $('mRevenue').textContent=fmt(r.orderTotal*orders);
+  $('mFees').textContent=fmt((r.totalFees-r.listing)*orders+renewals);
+  $('mNet').textContent=fmt((net+r.listing)*orders-renewals-num('otherCosts'));
+}
+document.querySelectorAll('input,select').forEach(el=>el.addEventListener('input',calc));
+calc();
+</script>
+</BaseLayout>

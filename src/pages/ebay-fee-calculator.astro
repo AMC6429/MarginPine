@@ -1,0 +1,99 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Faq from '../components/Faq.astro';
+import Related from '../components/Related.astro';
+import { EBAY, FEES_CHECKED } from '../lib/fees.mjs';
+const faqs = [
+["What percentage does eBay take from a sale?","For most categories without a store, eBay's final value fee is 13.6% of the total sale amount (item price + shipping + sales tax) up to $7,500, then 2.35% above that, plus $0.40 per order ($0.30 on orders of $10 or less). Rates checked "+FEES_CHECKED+" against eBay's official Selling Fees page."],
+["Are eBay fees charged on shipping and tax too?","Yes. The final value fee percentage applies to the total amount the buyer pays, including shipping you charge and sales tax eBay collects. That is why this calculator asks for shipping charged and tax separately — leaving them out understates your fees."],
+["Is an eBay store subscription worth it?","A Basic store or above drops the most-categories rate from 13.6% to 12.7% (up to $2,500 per item). The 0.9% saving covers a $21.95/month subscription at roughly $2,440 of monthly sales in those categories, before counting free insertion-fee listings. Use the monthly model below with your real numbers."],
+["How do promoted listings affect profit?","Promoted Listings Standard charges an extra percentage of the sale price, set by you, only when the item sells through the promotion. Enter your ad rate in the calculator to see it as a separate line — many sellers discover their ad rate is larger than their entire margin."]];
+const jsonLd = [{"@context":"https://schema.org","@type":"WebApplication","name":"eBay Fee & Profit Calculator","url":"https://marginpine.com/ebay-fee-calculator/","applicationCategory":"BusinessApplication","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":faqs.map(([q,a])=>({"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}}))}];
+---
+<BaseLayout title="eBay Fee Calculator — Fees, Profit & Monthly Shop Model | MarginPine"
+ description="Calculate eBay final value fees by category, store vs no-store rates, promoted listing costs and true monthly profit. Fee table checked Dec 18, 2026."
+ path="/ebay-fee-calculator/" jsonLd={jsonLd}>
+<h1>eBay Fee &amp; Profit Calculator</h1>
+<p class="lede">See exactly what eBay takes from a sale — final value fee, per-order fee, insertion and promoted listing costs — and what you actually keep. Then switch on the monthly model to test whether a store subscription pays for itself at your sales volume.</p>
+<div class="calc" aria-label="eBay fee calculator">
+<div class="grid">
+<div><label for="price">Item price ($)</label><input id="price" type="number" inputmode="decimal" min="0" step="0.01" value="100"></div>
+<div><label for="shipCharged">Shipping charged to buyer ($)</label><input id="shipCharged" type="number" inputmode="decimal" min="0" step="0.01" value="0"></div>
+<div><label for="tax">Sales tax collected ($)</label><input id="tax" type="number" inputmode="decimal" min="0" step="0.01" value="0"><span class="hint">Fees apply to tax too.</span></div>
+<div><label for="category">Category</label><select id="category">
+{EBAY.categories.map(c=><option value={c.id} data-pct={c.pct}>{c.label} — {c.pct}%</option>)}
+</select></div>
+<div><label for="store">Store subscription</label><select id="store"><option value="none">No store</option><option value="basic">Basic store or above (12.7% most categories)</option></select></div>
+<div><label for="pct">Final value fee rate (%) <span class="hint">editable</span></label><input id="pct" type="number" inputmode="decimal" min="0" step="0.01" value="13.6"></div>
+<div><label for="itemCost">Your item cost ($)</label><input id="itemCost" type="number" inputmode="decimal" min="0" step="0.01" value="55"></div>
+<div><label for="shipCost">Your shipping cost ($)</label><input id="shipCost" type="number" inputmode="decimal" min="0" step="0.01" value="0"></div>
+<div><label for="promoted">Promoted listings ad rate (%)</label><input id="promoted" type="number" inputmode="decimal" min="0" step="0.1" value="0"></div>
+<div><label for="insertion">Insertion fee for this listing ($)</label><input id="insertion" type="number" inputmode="decimal" min="0" step="0.01" value="0"><span class="hint">Per listing, $0.35 after free listings. Set 0 if this listing used a free allowance.</span></div>
+</div>
+<div class="results" aria-live="polite"><table>
+<tr><td>Total sale amount (fee base)</td><td id="rTotal">—</td></tr>
+<tr><td>Final value fee</td><td id="rFvf">—</td></tr>
+<tr><td>Per-order fee</td><td id="rOrder">—</td></tr>
+<tr><td>Promoted listings fee</td><td id="rPromoted">—</td></tr>
+<tr><td>Total eBay fees</td><td id="rFees">—</td></tr>
+<tr class="total"><td>Your net profit</td><td id="rNet">—</td></tr>
+<tr><td>Net margin on item price</td><td id="rMargin">—</td></tr>
+</table></div>
+<h3>Monthly shop model</h3>
+<div class="grid grid3">
+<div><label for="orders">Orders per month</label><input id="orders" type="number" inputmode="decimal" min="0" step="1" value="50"></div>
+<div><label for="subCost">Store subscription ($/month)</label><input id="subCost" type="number" inputmode="decimal" min="0" step="0.01" value="0"></div>
+<div><label for="otherCosts">Other monthly costs ($)</label><input id="otherCosts" type="number" inputmode="decimal" min="0" step="0.01" value="0"></div>
+<div><label for="paidListings">Paid insertion-fee listings / renewals this month</label><input id="paidListings" type="number" inputmode="decimal" min="0" step="1" value="0"><span class="hint">Listings or renewals you paid an insertion fee for — not orders.</span></div>
+<div><label for="insertionPerListing">Insertion fee per paid listing ($)</label><input id="insertionPerListing" type="number" inputmode="decimal" min="0" step="0.01" value="0.35"></div>
+</div>
+<div class="results" aria-live="polite"><table>
+<tr><td>Monthly revenue (item + shipping)</td><td id="mRevenue">—</td></tr>
+<tr><td>Monthly insertion fees (paid listings × fee)</td><td id="mInsertion">—</td></tr>
+<tr><td>Monthly eBay fees</td><td id="mFees">—</td></tr>
+<tr class="total"><td>Monthly net profit</td><td id="mNet">—</td></tr>
+</table></div>
+</div>
+<p class="note">Fee table checked {FEES_CHECKED} against eBay's official <a href="https://www.ebay.com/sellercenter/selling/start-selling-on-ebay/seller-fees" rel="noopener">Selling Fees</a> page. Rates vary by category and store tier — the rate field above is editable so you can enter your exact rate.</p>
+<h2>How eBay fees work</h2>
+<p>eBay charges a <strong>final value fee</strong>: a percentage of the total sale amount — item price plus shipping charged plus sales tax — plus a fixed per-order fee of $0.40 ($0.30 when the total is $10 or less). For most categories the percentage is 13.6% on the first $7,500 of the sale and 2.35% above that; a Basic store subscription or higher reduces most categories to 12.7% on the first $2,500. Some categories differ materially: books, movies and music pay 15.3%, trading cards 13.25%, and guitars and basses just 6.7%.</p>
+<p class="formula">Final value fee = min(total, cap) × rate + max(0, total − cap) × 2.35%<br>Net profit = price + shipping charged − fees − item cost − shipping cost</p>
+<h2>Worked example</h2>
+<p>You sell a $100 item in a most-categories listing, free shipping, no store, and the item cost you $55. The final value fee is 13.6% × $100 = $13.60, plus the $0.40 per-order fee: $14.00 total. Your net profit is $100 − $14.00 − $55 = <strong>$31.00</strong>, a 31% margin — not the 45% the price-to-cost gap suggests. Add a 5% promoted listings rate and fees rise to $19.00, cutting profit to $26.00.</p>
+<h2>Comparing channels</h2>
+<p>The same item on Etsy would attract a 6.5% transaction fee plus 3% + $0.25 payment processing and a $0.20 listing fee — usually cheaper than eBay on percentage, but Etsy suits handmade and vintage goods while eBay suits almost everything else. Run both numbers: <a href="/etsy-fee-calculator/">Etsy fee calculator</a>. If you invoice buyers directly instead, compare <a href="/paypal-fee-calculator/">PayPal and Stripe fees</a>.</p>
+<Faq items={faqs} />
+<Related links={[["/etsy-fee-calculator/","Etsy Fee Calculator","Compare the same item's fees on Etsy."],["/profit-margin-calculator/","Profit Margin Calculator","Fee-aware net margin and target pricing."],["/break-even-calculator/","Break-even Calculator","Orders needed to cover your monthly costs."]]} />
+<script>
+import { ebayProfit, insertionMonthlyCost } from '../lib/calc.mjs';
+const $ = id => document.getElementById(id);
+const num = id => Math.max(0, parseFloat($(id).value) || 0);
+const fmt = n => isFinite(n) ? '$' + n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}) : '—';
+function syncRate(){
+  const sel = $('category'); const base = parseFloat(sel.selectedOptions[0].dataset.pct);
+  $('pct').value = ($('store').value === 'basic' && sel.value === 'most') ? 12.7 : base;
+}
+function calc(){
+  const cap = ($('store').value === 'basic' && $('category').value === 'most') ? 2500 : 7500;
+  const r = ebayProfit({ price:num('price'), shippingCharged:num('shipCharged'), tax:num('tax'),
+    itemCost:num('itemCost'), shippingCost:num('shipCost'), pct:num('pct'), cap, pctAbove:2.35,
+    perOrder:0.40, perOrderSmall:0.30, smallThreshold:10, insertion:num('insertion'), promotedPct:num('promoted') });
+  $('rTotal').textContent = fmt(r.total); $('rFvf').textContent = fmt(r.finalValueFee);
+  $('rOrder').textContent = fmt(r.orderFee); $('rPromoted').textContent = fmt(r.promoted);
+  $('rFees').textContent = fmt(r.totalFees); $('rNet').textContent = fmt(r.netProfit);
+  $('rMargin').textContent = r.marginPct.toFixed(2) + '%';
+  const orders = num('orders');
+  $('mRevenue').textContent = fmt((num('price')+num('shipCharged'))*orders);
+  const insertionMonthly = insertionMonthlyCost({ paidListings:num('paidListings'), feePerListing:num('insertionPerListing') });
+  $('mInsertion').textContent = fmt(insertionMonthly);
+  $('mFees').textContent = fmt((r.totalFees-r.insertion)*orders + insertionMonthly);
+  $('mNet').textContent = fmt((r.netProfit+r.insertion)*orders - insertionMonthly - num('subCost') - num('otherCosts'));
+}
+document.querySelectorAll('input,select').forEach(el => el.addEventListener('input', () => {
+  if (el.id === 'category' || el.id === 'store') syncRate();
+  calc();
+}));
+calc();
+</script>
+</BaseLayout>
