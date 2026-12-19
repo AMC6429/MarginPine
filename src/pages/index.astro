@@ -17,6 +17,13 @@ const cards = [
 <BaseLayout title="eBay, Etsy & PayPal Fee Calculators | MarginPine"
  description="Free calculators for US online sellers: eBay, Etsy, PayPal, Stripe and Square fees, markup, profit margin, discount, break-even and break-even ROAS. Monthly profit modelling included."
  path="/" jsonLd={jsonLd}>
+<section class="holiday-banner festive" aria-label="Holiday sale planning">
+<svg class="hb-deco hb-left" viewBox="0 0 80 40" aria-hidden="true"><path d="M10 34 L24 10 L38 34 Z" fill="#146C43"/><path d="M42 34 L54 16 L66 34 Z" fill="#0B3D2E"/><circle cx="24" cy="22" r="2.4" fill="#C08A2D"/><circle cx="54" cy="27" r="2" fill="#B42318"/><path d="M4 36 H76" stroke="#C08A2D" stroke-width="2" stroke-linecap="round"/></svg>
+<div class="hb-text"><p class="hb-title">Holiday Sale Planning Made Simple</p><p class="hb-sub">Calculate your Christmas discounts and protect your profit margins.</p></div>
+<a class="hb-cta" href="/discount-calculator/">Calculate Holiday Discounts →</a>
+<svg class="hb-deco hb-right" viewBox="0 0 80 40" aria-hidden="true"><path d="M42 34 L56 10 L70 34 Z" fill="#146C43"/><path d="M14 34 L26 16 L38 34 Z" fill="#0B3D2E"/><circle cx="56" cy="22" r="2.4" fill="#B42318"/><circle cx="26" cy="27" r="2" fill="#C08A2D"/><path d="M4 36 H76" stroke="#C08A2D" stroke-width="2" stroke-linecap="round"/></svg>
+<span class="snow" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+</section>
 <section class="hero"><div>
 <p class="eyebrow">Fee &amp; profit calculators for sellers</p>
 <h1>Know your <em>profit</em> before you list.</h1>
@@ -84,6 +91,21 @@ const cards = [
 </div>
 </section>
 <style>
+.holiday-banner{position:relative;overflow:hidden;display:flex;align-items:center;gap:20px;background:#F3F8F5;border:1px solid #D8E6DC;border-top:3px solid #C08A2D;border-radius:6px;padding:16px 22px;margin:22px 0 6px}
+.hb-deco{width:76px;flex:none}
+.hb-text{flex:1;min-width:0}
+.hb-title{font-family:"Clash Display",sans-serif;font-weight:600;font-size:1.25rem;color:#0B3D2E;margin:0}
+.hb-sub{margin:3px 0 0;color:#374151}
+.hb-cta{flex:none;background:#0B3D2E;color:#fff;font-weight:600;text-decoration:none;padding:12px 18px;border-radius:6px;border-bottom:3px solid #B42318}
+.hb-cta:hover{background:#146C43}
+.holiday-banner.festive{background:linear-gradient(180deg,#EEF6F0,#F9FCFA)}
+.snow{display:block;position:absolute;inset:0;pointer-events:none}
+.snow i{position:absolute;top:-8px;width:5px;height:5px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px #D8E6DC;opacity:.85;animation:snowfall 7s linear infinite}
+.snow i:nth-child(1){left:8%}.snow i:nth-child(2){left:22%;animation-delay:1.4s}.snow i:nth-child(3){left:38%;animation-delay:2.6s}.snow i:nth-child(4){left:52%;animation-delay:.8s}.snow i:nth-child(5){left:66%;animation-delay:3.4s}.snow i:nth-child(6){left:78%;animation-delay:1.9s}.snow i:nth-child(7){left:88%;animation-delay:4.2s}.snow i:nth-child(8){left:95%;animation-delay:2.2s}
+@keyframes snowfall{to{transform:translateY(110px) translateX(10px)}}
+@media(prefers-reduced-motion:reduce){.snow i{animation:none;top:8px}}
+@media(max-width:720px){.holiday-banner{flex-wrap:wrap;padding:14px 16px;gap:10px}.hb-deco{display:none}.hb-cta{width:100%;text-align:center}.hb-title{font-size:1.1rem}}
+
 .hiw{background:#F3F8F5;border:1px solid #DCE8DF;border-radius:8px;padding:36px;margin:8px 0}
 .hiw-grid{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start}
 .hiw-steps{display:flex;flex-direction:column;position:relative}

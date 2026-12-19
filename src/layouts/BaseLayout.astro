@@ -381,11 +381,12 @@ header.site{transition:transform .23s ease;will-change:transform}
 header.site.header-hidden{transform:translateY(-100%)}
 @media(min-width:960px){.calc-main>.results.results-sticky{transition:top .23s ease}body.header-hidden .calc-main>.results.results-sticky{top:16px}}
 @media(prefers-reduced-motion:reduce){header.site{transition:none}}
+.logo-wrap{position:relative;display:inline-flex;flex:none}.santa-hat{position:absolute;width:30px;height:23px;top:-11px;right:-9px;transform:rotate(10deg);pointer-events:none}
 </style>
 </head>
 <body>
 <header class="site"><div class="wrap header-in">
-<a class="brand" href="/"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M32 2 L46 17 H18 Z" fill="#C08A2D"/><path d="M32 16 L54 36 L54 46 L32 28 L10 46 L10 36 Z" fill="#0B3D2E"/><path d="M32 32 L56 52 L56 62 L38 47 L38 62 L26 62 L26 47 L8 62 L8 52 Z" fill="#0B3D2E"/></svg><span>MarginPine</span></a>
+<a class="brand" href="/"><span class="logo-wrap"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M32 2 L46 17 H18 Z" fill="#C08A2D"/><path d="M32 16 L54 36 L54 46 L32 28 L10 46 L10 36 Z" fill="#0B3D2E"/><path d="M32 32 L56 52 L56 62 L38 47 L38 62 L26 62 L26 47 L8 62 L8 52 Z" fill="#0B3D2E"/></svg><svg class="santa-hat" viewBox="0 0 48 36" aria-hidden="true" focusable="false"><path d="M8 28 C10 12 24 3 38 6 C30 10 28 16 30 24 L14 30 Z" fill="#B42318"/><rect x="4" y="25" width="30" height="8" rx="4" transform="rotate(-8 19 29)" fill="#FFFFFF"/><circle cx="39" cy="7" r="5" fill="#FFFFFF"/></svg></span><span>MarginPine</span></a>
 <button class="nav-toggle" aria-expanded="false" aria-controls="tool-nav" aria-label="Toggle navigation menu">☰</button>
 <nav class="tools" id="tool-nav" aria-label="Main navigation">
 <a href="/" aria-current={path==='/'?'page':undefined}>Home</a>
