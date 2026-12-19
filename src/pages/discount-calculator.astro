@@ -17,6 +17,9 @@ const jsonLd = [{"@context":"https://schema.org","@type":"WebApplication","name"
  path="/discount-calculator/" jsonLd={jsonLd}>
 <h1>Discount Calculator</h1>
 <p class="lede">Work out a sale price from one discount or two successive discounts, reverse a sale price back to the original, and — if you are the seller — see what profit survives after product cost and marketplace fees, plus how many more units the sale must move to pay for itself.</p>
+<div class="mode-tabs" role="tablist" aria-label="Calculator mode">
+<button type="button" role="tab" id="tabStandard" aria-selected="true" class="mode-tab active">Standard Discount</button>
+<button type="button" role="tab" id="tabHoliday" aria-selected="false" class="mode-tab holiday-tab"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3l4 6h-3l4 6H7l4-6H8z"/><path d="M12 15v6"/></svg> Holiday Sale</button></div>
 <div class="calc" aria-label="Discount calculator">
 <div class="kpi-row" aria-hidden="true"><div class="kpi main"><span>Sale price</span><b data-mirror="rSale">—</b></div><div class="kpi"><span>You save</span><b data-mirror="rSavings">—</b></div><div class="kpi"><span>Effective discount</span><b data-mirror="rEffective">—</b></div></div>
 <div class="calc-main"><div class="grid">
@@ -42,6 +45,28 @@ const jsonLd = [{"@context":"https://schema.org","@type":"WebApplication","name"
 <tr><td>Margin after discount</td><td id="rMarginAfter">—</td></tr>
 <tr><td>Total volume needed to keep profit</td><td id="rVolume">—</td></tr><tr><td>Increase in volume required</td><td id="rVolumeInc">—</td></tr>
 </table><p class="interpret" id="interpret" aria-live="polite"></p><p class="wtg"><strong>Where the money goes</strong></p><div class="calc-bar" data-bar-fee="rSavings" data-bar-base="rOriginalPrice" aria-hidden="true"><span class="kept"></span><span class="fees"></span></div><p class="bar-cap">Gold = total savings as a share of the original price. Green = the sale price the customer still pays.</p><span id="rOriginalPrice" hidden></span></div></div>
+<section id="holiday-sale" class="holiday-mode" aria-labelledby="holidayHeading">
+<div class="hm-head"><div><p class="eyebrow">Holiday Sale Mode</p><h2 id="holidayHeading" style="margin:0">Plan a seasonal sale that still makes profit</h2></div>
+<button type="button" id="hmToggle" class="btn btn-ghost" aria-expanded="false" aria-controls="hmPanel">Open Holiday Sale Mode</button></div>
+<div id="hmPanel" hidden>
+<p>For Christmas, Black Friday, clearance and any seasonal promotion — all year round. Uses the price, discount, product cost and fees entered above. Open <em>Seller mode</em> above to change cost and fees.</p><div class="hm-kpis"><div class="hm-kpi"><span>Maximum strictly profitable discount</span><b id="hmKpiMax">—</b></div><div class="hm-kpi"><span>Profit before → after</span><b id="hmKpiProfit">—</b></div><div class="hm-kpi"><span>Additional whole units needed</span><b id="hmKpiUnits">—</b></div></div>
+<div class="hm-presets" role="group" aria-label="Holiday examples">
+<button type="button" data-preset="christmas">Christmas example: 25% off $80</button>
+<button type="button" data-preset="clearance">Post-Christmas clearance: 50% + extra 10% off $80</button></div>
+<div class="grid" style="margin:14px 0"><div><label for="baselineUnits">Units you normally sell at full price</label><input id="baselineUnits" type="number" inputmode="numeric" min="0" step="1" value="100"></div></div>
+<table class="plain"><tbody>
+<tr><td>Profit per unit before discount</td><td id="hmProfitBefore">—</td></tr>
+<tr><td>Profit per unit after discount</td><td id="hmProfitAfter">—</td></tr>
+<tr><td>Maximum break-even discount (profit = $0.00)</td><td id="hmMaxBreakEven">—</td></tr>
+<tr><td>Maximum strictly profitable discount (profit &gt; $0.00)</td><td id="hmMaxDiscount">—</td></tr>
+<tr><td>Minimum break-even sale price (rounded up to the cent)</td><td id="hmBreakEvenPrice">—</td></tr>
+<tr><td>Minimum strictly profitable sale price</td><td id="hmMinProfitablePrice">—</td></tr>
+<tr><td>Theoretical volume needed (exact math)</td><td id="hmTheory">—</td></tr>
+<tr><td>Whole units you must actually sell</td><td id="hmWhole">—</td></tr>
+</tbody></table>
+<p class="hint">Theoretical percentages are exact ratios. Whole units round <strong>up</strong>, because you cannot sell part of a unit — so the real target is always at or above the theoretical figure.</p>
+<p class="interpret" id="hmInterpret" aria-live="polite"></p>
+</div></section>
 <h2 style="grid-column:1/-1;font-size:1.2rem;margin:14px 0 0;padding-top:22px;border-top:1px solid var(--line)">Common discount quick reference</h2>
 <table class="plain"><thead><tr><th>Original</th><th>10% off</th><th>20% off</th><th>25% off</th><th>50% off</th></tr></thead><tbody>
 <tr><td>$20</td><td>$18.00</td><td>$16.00</td><td>$15.00</td><td>$10.00</td></tr>
@@ -50,10 +75,20 @@ const jsonLd = [{"@context":"https://schema.org","@type":"WebApplication","name"
 <tr><td>$200</td><td>$180.00</td><td>$160.00</td><td>$150.00</td><td>$100.00</td></tr>
 </tbody></table>
 </div>
+
+<style>
+.mode-tabs{display:flex;gap:10px;margin:18px 0}.mode-tab{flex:1;min-height:52px;display:flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-weight:750;font-size:1rem;border:2px solid var(--pine-900);background:#fff;color:var(--pine-900);border-radius:6px;cursor:pointer}.mode-tab.active{background:var(--pine-900);color:#fff}.mode-tab.holiday-tab{border-color:var(--gold)}.mode-tab.holiday-tab.active{background:var(--pine-900);color:#fff;box-shadow:inset 0 -4px 0 var(--gold)}.hm-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}.hm-kpi{background:#fff;border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:6px;padding:14px}.hm-kpi span{display:block;font-size:.8rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}.hm-kpi b{display:block;font-size:1.35rem;margin-top:4px;font-variant-numeric:tabular-nums}@media(max-width:639px){.hm-kpis{grid-template-columns:1fr}.mode-tab{font-size:.92rem;padding:8px 4px}}
+.holiday-mode{scroll-margin-top:104px;margin:28px 0;padding:22px;border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:6px;background:#F3F8F5}
+.hm-head{display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap}
+.hm-presets{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.hm-presets button{min-height:44px;padding:10px 14px;border:1px solid var(--pine-900);background:#fff;color:var(--pine-900);font-weight:700;border-radius:6px;cursor:pointer}
+.hm-presets button:hover{background:var(--pine-900);color:#fff}
+@media(max-width:639px){.holiday-mode{padding:16px}.hm-presets button{width:100%}}
+</style>
 <h2>Percent off, explained</h2>
-<p>"Percent off" is the same maths from the other direction. If you know the original price and the sale price, the percent off is (1 − sale price ÷ original price) × 100 — a drop from $80 to $54 is 32.5% off, saving $26. If you know the percent off and want the sale price, multiply the original by what remains: $80 at 25% off is $80 × 0.75 = $60. Both directions live in the calculator above: enter a percent off to get the sale price, or enter the two prices to get the percent off between them.</p>
+<p>"Percent off" is the same math from the other direction. If you know the original price and the sale price, the percent off is (1 − sale price ÷ original price) × 100 — a drop from $80 to $54 is 32.5% off, saving $26. If you know the percent off and want the sale price, multiply the original by what remains: $80 at 25% off is $80 × 0.75 = $60. Both directions live in the calculator above: enter a percent off to get the sale price, or enter the two prices to get the percent off between them.</p>
 <h2>How discounts really stack</h2>
-<p>A percentage discount always applies to the price in front of it. That is why "25% off, plus an extra 10% at checkout" is not 35% off: the extra 10% is taken from the already-reduced price, so the combined effect is 1 − (0.75 × 0.90) = 32.5%. The same multiplication works in reverse — to recover the original price from a sale price, divide by the fraction that survived both discounts. Retailers know the headline number feels bigger than the maths; now you can check it in seconds.</p>
+<p>A percentage discount always applies to the price in front of it. That is why "25% off, plus an extra 10% at checkout" is not 35% off: the extra 10% is taken from the already-reduced price, so the combined effect is 1 − (0.75 × 0.90) = 32.5%. The same multiplication works in reverse — to recover the original price from a sale price, divide by the fraction that survived both discounts. Retailers know the headline number feels bigger than the math; now you can check it in seconds.</p>
 <p class="formula">Sale price = original × (1 − discount%) × (1 − extra discount%)<br>Effective discount = savings ÷ original × 100<br>Original price = sale price ÷ [(1 − discount%) × (1 − extra discount%)]</p>
 <h2>Worked example: a sale that must triple volume</h2>
 <p>An $80 item with 25% off and a further 10% promo code sells for $80 × 0.75 × 0.90 = <strong>$54</strong>, saving the customer $26 (32.5%). For the seller who paid $35 for the item and sells on eBay at 13.6% plus $0.40 per order, profit before the sale was $80 − $11.28 fees − $35 = $33.72. After the discount it is $54 − $7.74 fees − $35 = <strong>$11.26</strong>, a 20.8% margin. To make the same total profit the sale must sell $33.72 ÷ $11.26 ≈ <strong>3.0 units for every 1</strong> sold at full price — roughly 300 units instead of 100. If the promotion cannot plausibly triple volume, a shallower discount or a higher starting price will make more money.</p>
@@ -62,7 +97,7 @@ const jsonLd = [{"@context":"https://schema.org","@type":"WebApplication","name"
 <Faq items={faqs} />
 <Related links={[["/profit-margin-calculator/","Profit Margin Calculator","Margin before you discount."],["/markup-calculator/","Markup Calculator","Build headroom into list price."],["/break-even-roas-calculator/","Break-even ROAS Calculator","Ad spend a sale can carry."]]} />
 <script>
-import { discountCalc, originalPriceFromSale, percentOffBetween } from '../lib/calc.mjs';
+import { discountCalc, originalPriceFromSale, percentOffBetween, holidaySaleCalc } from '../lib/calc.mjs';
 const $ = id => document.getElementById(id);
 const num = id => Math.max(0, parseFloat($(id).value) || 0);
 const fmt = n => isFinite(n) ? (n<0?'-$':'$') + Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}) : '—';
@@ -80,7 +115,31 @@ function calc(){
     : r.profitAfter<0 ? 'At '+fmt(r.salePrice)+' you lose '+fmt(Math.abs(r.profitAfter))+' per sale after cost and fees — this discount is below break-even.'
     : 'The customer pays '+fmt(r.salePrice)+' and saves '+fmt(r.savings)+' ('+r.effectivePct.toFixed(1)+'% effective). As the seller you keep '+fmt(r.profitAfter)+' profit per sale'+(isFinite(r.volumeMultiplier)?', so volume must rise about '+r.volumeMultiplier.toFixed(1)+'× to match full-price profit.':'.');
 }
-document.querySelectorAll('input').forEach(el=>el.addEventListener('input',calc));
+
+function calcHoliday(){
+  const h=holidaySaleCalc({originalPrice:num('original'),discountPct:num('discount1'),secondDiscountPct:num('discount2'),cost:num('cost'),feePct:num('feePct'),fixedFee:num('fixedFee'),baselineUnits:num('baselineUnits')});
+  $('hmProfitBefore').textContent=fmt(h.profitBefore); $('hmProfitAfter').textContent=fmt(h.profitAfter);
+  $('hmMaxDiscount').textContent=isFinite(h.maxProfitableDiscountPct)?(h.maxProfitableDiscountPct<0?'None — already at/below break-even at full price':h.maxProfitableDiscountPct.toFixed(2)+'% off'):'—';
+  $('hmBreakEvenPrice').textContent=fmt(h.breakEvenPrice); $('hmMinProfitablePrice').textContent=fmt(h.minProfitablePrice); $('hmMaxBreakEven').textContent=isFinite(h.maxBreakEvenDiscountPct)?(h.maxBreakEvenDiscountPct<0?'None — already at/below break-even at full price':h.maxBreakEvenDiscountPct.toFixed(2)+'% off'):'—';
+  $('hmTheory').textContent=isFinite(h.theoreticalMultiplier)?h.theoreticalMultiplier.toFixed(2)+'× volume (+'+h.theoreticalIncreasePct.toFixed(1)+'% theoretical increase; '+h.requiredUnitsExact.toFixed(2)+' units exact)':'Not achievable — profit per unit is zero or negative';
+  $('hmWhole').textContent=isFinite(h.requiredUnitsWhole)?h.requiredUnitsWhole+' whole units ('+h.additionalUnitsWhole+' additional) vs '+h.baselineUnits+' normally':'—';
+  $('hmKpiMax').textContent=isFinite(h.maxProfitableDiscountPct)&&h.maxProfitableDiscountPct>=0?h.maxProfitableDiscountPct.toFixed(2)+'% off':'None';$('hmKpiProfit').textContent=fmt(h.profitBefore)+' → '+fmt(h.profitAfter);$('hmKpiUnits').textContent=isFinite(h.additionalUnitsWhole)?'+'+h.additionalUnitsWhole+' units':'—';
+  $('hmInterpret').textContent=h.profitAfter<0?'This holiday discount loses '+fmt(Math.abs(h.profitAfter))+' per unit. Discount no more than '+(h.maxProfitableDiscountPct>0?h.maxProfitableDiscountPct.toFixed(2)+'%':'0%')+' to break even, or accept the loss knowingly to clear stock.':isFinite(h.requiredUnitsWhole)?'Profit falls from '+fmt(h.profitBefore)+' to '+fmt(h.profitAfter)+' per unit, so sell '+h.requiredUnitsWhole+' whole units instead of '+h.baselineUnits+' to keep the same total profit.':'Enter a price, cost and fees to plan the sale.';
+}
+const hmPanel=$('hmPanel'), hmToggle=$('hmToggle');
+function setHoliday(open){hmPanel.hidden=!open;hmToggle.setAttribute('aria-expanded',String(open));hmToggle.textContent=open?'Close Holiday Sale Mode':'Open Holiday Sale Mode';$('tabHoliday').classList.toggle('active',open);$('tabHoliday').setAttribute('aria-selected',String(open));$('tabStandard').classList.toggle('active',!open);$('tabStandard').setAttribute('aria-selected',String(!open));if(open)calcHoliday();}
+$('tabHoliday').addEventListener('click',()=>{setHoliday(true);document.getElementById('holiday-sale').scrollIntoView({behavior:'smooth'});});
+$('tabStandard').addEventListener('click',()=>{setHoliday(false);window.scrollTo({top:0,behavior:'smooth'});});
+window.addEventListener('hashchange',()=>{if(location.hash==='#holiday-sale')setHoliday(true);});
+hmToggle.addEventListener('click',()=>setHoliday(hmPanel.hidden));
+document.querySelectorAll('[data-preset]').forEach(b=>b.addEventListener('click',()=>{
+  if(b.dataset.preset==='christmas'){$('original').value=80;$('discount1').value=25;$('discount2').value=0;}
+  else{$('original').value=80;$('discount1').value=50;$('discount2').value=10;}
+  calc();calcHoliday();
+}));
+$('baselineUnits').addEventListener('input',calcHoliday);
+if(new URLSearchParams(location.search).get('mode')==='holiday'||location.hash==='#holiday-sale')setHoliday(true);
+document.querySelectorAll('input').forEach(el=>el.addEventListener('input',()=>{calc();if(!hmPanel.hidden)calcHoliday();}));
 calc();
 </script>
 <div class="sticky-result" aria-hidden="true"><span>Sale price</span><b data-mirror="rSale">—</b></div>

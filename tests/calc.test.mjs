@@ -219,3 +219,37 @@ for (const m of SQUARE.methods) { if (!m.short || m.short.length>22) throw new E
 const layoutFinal = readFileSync(new URL('../src/layouts/BaseLayout.astro', import.meta.url), 'utf8');
 if (!layoutFinal.includes('grid-template-columns:minmax(0,1fr)')) throw new Error('calc grid minmax overflow guard missing'); n++;
 console.log(`Phase 19 final tests passed. Total assertions: ${n}`);
+
+// Holiday Sale Mode regressions
+import { holidaySaleCalc } from '../src/lib/calc.mjs';
+const hx = holidaySaleCalc({originalPrice:80,discountPct:25,cost:35,feePct:13.6,fixedFee:0.40,baselineUnits:100});
+eq(hx.salePrice,60,'holiday christmas sale price'); eq(hx.profitBefore,33.72,'holiday profit before');
+eq(hx.profitAfter,16.44,'holiday profit after'); eq(hx.breakEvenPrice,40.98,'holiday break-even price ceil cent never loss'); eq(hx.minProfitablePrice,40.98,'holiday min profitable price'); eq(hx.maxBreakEvenDiscountPct,48.78,'holiday max break-even discount');
+eq(hx.maxProfitableDiscountPct,48.77,'holiday max strictly profitable discount floored');
+eq(hx.theoreticalMultiplier,2.05,'holiday theoretical multiplier'); eq(hx.requiredUnitsWhole,206,'holiday whole units ceil');
+eq(hx.additionalUnitsWhole,106,'holiday additional whole units');
+const hc = holidaySaleCalc({originalPrice:80,discountPct:50,secondDiscountPct:10,cost:35,feePct:13.6,fixedFee:0.40,baselineUnits:100});
+eq(hc.salePrice,36,'clearance sale price'); eq(hc.profitAfter,-4.3,'clearance loss per unit');
+eq(hc.requiredUnitsWhole,Infinity,'clearance volume impossible when loss-making');
+console.log(`Holiday Sale Mode tests passed. Total assertions: ${n}`);
+
+// Final corrections: rounding consistency + edge cases
+const hd=holidaySaleCalc({originalPrice:80,discountPct:25,secondDiscountPct:10,cost:35,feePct:13.6,fixedFee:0.40,baselineUnits:100});
+eq(hd.theoreticalIncreasePct,199.57,'holiday increase from unrounded profits matches standard');
+eq(hd.theoreticalIncreasePct,dv2.volumeIncreasePct,'both modes same increase pct');
+eq(hd.requiredUnitsWhole,300,'holiday whole units 300'); eq(hd.additionalUnitsWhole,200,'holiday additional 200');
+// recommended min price never loses (unrounded-fee and cent-rounded-fee models)
+for(const [c,f,fx] of [[35,13.6,0.4],[10,2.9,0.3],[0,0,0],[99.99,6.5,0.25]]){
+  const h=holidaySaleCalc({originalPrice:200,discountPct:10,cost:c,feePct:f,fixedFee:fx});
+  const profit=h.breakEvenPrice-(h.breakEvenPrice*f/100+fx)-c; if(profit<-1e-9) throw new Error('break-even price loses money'); n++;
+  const feeRounded=Math.round((h.minProfitablePrice*f/100+fx)*100)/100;
+  if(h.minProfitablePrice-feeRounded-c<=0 && c+f+fx>0) throw new Error('min profitable not strictly profitable'); n++;
+}
+eq(holidaySaleCalc({originalPrice:100,discountPct:50,cost:50}).profitAfter,0,'zero profit after');
+eq(holidaySaleCalc({originalPrice:100,discountPct:50,cost:50}).requiredUnitsWhole,Infinity,'zero profit volume impossible');
+eq(holidaySaleCalc({originalPrice:100,discountPct:100,cost:50,feePct:13.6,fixedFee:0.4}).salePrice,0,'100% discount sale zero');
+eq(holidaySaleCalc({originalPrice:100,discountPct:100,cost:50}).profitAfter,-50,'100% discount loss = cost');
+eq(holidaySaleCalc({originalPrice:80,discountPct:25,secondDiscountPct:10,cost:35,feePct:13.6,fixedFee:0.4}).salePrice,54,'stacked discounts');
+eq(holidaySaleCalc({originalPrice:80,discountPct:10,cost:35,feePct:100}).breakEvenPrice,Infinity,'impossible break-even fee 100%');
+eq(holidaySaleCalc({originalPrice:30,discountPct:10,cost:35,feePct:13.6,fixedFee:0.4}).maxBreakEvenDiscountPct<0,true,'already below break-even negative max');
+console.log(`Holiday final corrections tests passed. Total assertions: ${n}`);

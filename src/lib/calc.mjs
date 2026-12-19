@@ -139,3 +139,37 @@ export function roasCalc({ price, productCost = 0, shippingCost = 0, feePct = 0,
     profitAfterAds: money(contribution - adSpendPerOrder),
   };
 }
+
+// Holiday Sale Mode. Volume ratio derives from UNROUNDED profits, same policy
+// as discountCalc (rounded $11.26 gave +199.5%; unrounded $11.256 gives +199.6%).
+// Break-even price rounds UP to the cent so the recommended minimum never
+// loses money; strictly-profitable price is the first cent above exact break-even.
+export function holidaySaleCalc({ originalPrice, discountPct, secondDiscountPct = 0, cost = 0, feePct = 0, fixedFee = 0, baselineUnits = 100 }) {
+  const r = discountCalc({ originalPrice, discountPct, secondDiscountPct, cost, feePct, fixedFee });
+  const d1=Math.min(100,Math.max(0,discountPct))/100, d2=Math.min(100,Math.max(0,secondDiscountPct))/100;
+  const saleRaw=originalPrice*(1-d1)*(1-d2);
+  const feeOn=p=>p>0?p*feePct/100+fixedFee:0;
+  const profitBeforeRaw=originalPrice-feeOn(originalPrice)-cost;
+  const profitAfterRaw=saleRaw-feeOn(saleRaw)-cost;
+  const denom = 1 - feePct / 100;
+  const breakEvenExact = denom > 0 ? (cost + fixedFee) / denom : Infinity;
+  const breakEvenPrice = isFinite(breakEvenExact) ? Math.ceil(breakEvenExact*100-1e-9)/100 : Infinity;
+  let minProfitablePrice = isFinite(breakEvenExact) ? (Math.floor(breakEvenExact*100+1e-9)+1)/100 : Infinity;
+  // Also strictly profitable if the platform rounds the fee itself to the cent.
+  while(isFinite(minProfitablePrice) && minProfitablePrice-Math.round((minProfitablePrice*feePct/100+fixedFee)*100)/100-cost<=0) minProfitablePrice=Math.round((minProfitablePrice+0.01)*100)/100;
+  const pctOff = price => originalPrice>0&&isFinite(price)?(1-price/originalPrice)*100:-Infinity;
+  const maxBreakEvenDiscountPct = pctOff(breakEvenExact);
+  const maxProfitableRaw = pctOff(minProfitablePrice);
+  const maxProfitableDiscountPct = isFinite(maxProfitableRaw)?Math.floor(maxProfitableRaw*100+1e-9)/100:maxProfitableRaw;
+  const mult = profitAfterRaw > 0 && profitBeforeRaw > 0 ? profitBeforeRaw / profitAfterRaw : Infinity;
+  const base = Math.max(0, baselineUnits);
+  const requiredUnitsExact = isFinite(mult) ? base * mult : Infinity;
+  const requiredUnitsWhole = isFinite(requiredUnitsExact) ? Math.ceil(requiredUnitsExact - 1e-9) : Infinity;
+  return { ...r, breakEvenPrice, minProfitablePrice,
+    maxBreakEvenDiscountPct: isFinite(maxBreakEvenDiscountPct)?money(maxBreakEvenDiscountPct):maxBreakEvenDiscountPct,
+    maxProfitableDiscountPct,
+    theoreticalMultiplier: isFinite(mult) ? money(mult) : Infinity,
+    theoreticalIncreasePct: isFinite(mult) ? money((mult - 1) * 100) : Infinity,
+    baselineUnits: base, requiredUnitsExact: isFinite(requiredUnitsExact) ? money(requiredUnitsExact) : Infinity,
+    requiredUnitsWhole, additionalUnitsWhole: isFinite(requiredUnitsWhole) ? Math.max(0, requiredUnitsWhole - base) : Infinity };
+}
