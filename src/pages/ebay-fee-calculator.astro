@@ -15,24 +15,31 @@ const jsonLd = [{"@context":"https://schema.org","@type":"WebApplication","name"
  description="Calculate eBay final value fees by category, store vs no-store rates, promoted listing costs and true monthly profit. Fee table checked Dec 18, 2026."
  path="/ebay-fee-calculator/" jsonLd={jsonLd}>
 <h1>eBay Fee &amp; Profit Calculator</h1>
-<p class="lede">See exactly what eBay takes from a sale — final value fee, per-order fee, insertion and promoted listing costs — and what you actually keep. Then switch on the monthly model to test whether a store subscription pays for itself at your sales volume.</p>
+<p class="lede">Enter your price and cost — see eBay fees and the profit you actually keep.</p>
 <div class="calc" aria-label="eBay fee calculator">
-<div class="kpi-row" aria-hidden="true"><div class="kpi main"><span>Net profit</span><b data-mirror="rNet">—</b></div><div class="kpi"><span>Total eBay fees</span><b data-mirror="rFees">—</b></div><div class="kpi"><span>Net margin</span><b data-mirror="rMargin">—</b></div></div>
+<div class="mode-tabs" role="tablist" aria-label="Calculator mode">
+<button type="button" role="tab" id="tabSimple" aria-selected="true" class="mode-tab active">Simple</button>
+<button type="button" role="tab" id="tabAdvanced" aria-selected="false" class="mode-tab">Advanced</button>
+</div>
+<div class="quick-actions"><button type="button" id="qaExample">Load example</button><button type="button" id="qaReset">Reset</button><span id="qaMsg" aria-live="polite"></span></div>
+<details class="assumptions" id="assumptions"><summary id="assumpSummary">Simple assumptions: no store, free buyer shipping, no tax or ads</summary><p id="assumpText">No store subscription, free shipping for the buyer, no sales tax, no promoted listings, no insertion fee. Open <b>More options</b> or Advanced to change them.</p></details>
+<div class="kpi-row" aria-hidden="true"><div class="kpi main"><span>Your profit</span><b data-mirror="rNet">—</b></div><div class="kpi"><span>Total eBay fees</span><b data-mirror="rFees">—</b></div><div class="kpi"><span>Profit margin</span><b data-mirror="rMargin">—</b></div></div>
 <div class="calc-main"><div class="grid">
-<div><label for="price">Item price ($)</label><input id="price" type="number" inputmode="decimal" min="0" step="0.01" value="100"></div>
-<div><label for="shipCharged">Shipping charged to buyer ($)</label><input id="shipCharged" type="number" inputmode="decimal" min="0" step="0.01" value="0"></div>
-<div><label for="tax">Sales tax collected ($)</label><input id="tax" type="number" inputmode="decimal" min="0" step="0.01" value="0"><span class="hint">Fees apply to tax too.</span></div>
-<div><label for="itemCost">Your item cost ($)</label><input id="itemCost" type="number" inputmode="decimal" min="0" step="0.01" value="55"></div>
-<div class="wide"><label for="category">Category</label><select id="category">
+<div><label for="price">Selling Price <span class="req">(required)</span> <button type="button" class="help-btn" aria-expanded="false" aria-label="Help: Selling Price">?</button><span class="help-text" hidden>The price the buyer pays for the item itself, before shipping. Example: you list a jacket for $100.</span></label><input id="price" type="number" inputmode="decimal" min="0" step="0.01" value="100"></div>
+<div class="adv-only"><label for="shipCharged">Shipping charged to buyer <span class="req">(optional)</span> <button type="button" class="help-btn" aria-expanded="false" aria-label="Help: Shipping charged to buyer">?</button><span class="help-text" hidden>Shipping the buyer pays you. eBay charges its fee on this too.</span></label><input id="shipCharged" type="number" inputmode="decimal" min="0" step="0.01" value="0"></div>
+<div class="adv-only"><label for="tax">Sales tax collected <span class="req">(optional)</span> <button type="button" class="help-btn" aria-expanded="false" aria-label="Help: Sales tax collected">?</button><span class="help-text" hidden>Tax eBay collects from the buyer. Fees apply to tax too, so leaving this out understates fees.</span></label><input id="tax" type="number" inputmode="decimal" min="0" step="0.01" value="0"><span class="hint">Fees apply to tax too.</span></div>
+<div><label for="itemCost">Product Cost <span class="req">(required)</span> <button type="button" class="help-btn" aria-expanded="false" aria-label="Help: Product Cost">?</button><span class="help-text" hidden>What the item cost you to buy or make. Example: you bought the jacket for $55.</span></label><input id="itemCost" type="number" inputmode="decimal" min="0" step="0.01" value="55"></div>
+<div class="wide"><label for="category">Product Category <span class="req">(required)</span> <button type="button" class="help-btn" aria-expanded="false" aria-label="Help: Product Category">?</button><span class="help-text" hidden>eBay charges different fee percentages by category. Most items are 13.6% without a store.</span></label><select id="category">
 {EBAY.categories.map(c=><option value={c.id}>{c.label}</option>)}
 </select></div>
-<div class="wide"><label for="store">Store subscription</label><select id="store"><option value="none">No store</option><option value="basic">Basic store or above</option></select><span class="hint" id="feeHint">Most categories · No store: 13.6% up to $7,500, then 2.35% + $0.40/order ($0.30 on orders of $10 or less).</span></div>
-<div><label for="pct">Final value fee rate (%)</label><input id="pct" type="number" inputmode="decimal" min="0" step="0.01" value="13.6"><span class="hint">Editable — manual override.</span></div>
-<div><label for="shipCost">Your shipping cost ($)</label><input id="shipCost" type="number" inputmode="decimal" min="0" step="0.01" value="0"></div>
-<details class="advanced"><summary>Advanced settings</summary><div class="grid"><div><label for="promoted">Promoted listings ad rate (%)</label><input id="promoted" type="number" inputmode="decimal" min="0" step="0.1" value="0"></div>
-<div><label for="insertion">Insertion fee for this listing ($)</label><input id="insertion" type="number" inputmode="decimal" min="0" step="0.01" value="0"><span class="hint">Per listing, $0.35 after free listings. Set 0 if this listing used a free allowance.</span></div></div></details>
+<div class="wide adv-only"><label for="store">Store subscription <span class="req">(optional)</span> <button type="button" class="help-btn" aria-expanded="false" aria-label="Help: Store subscription">?</button><span class="help-text" hidden>A Basic store or above lowers most-category fees from 13.6% to 12.7%.</span></label><select id="store"><option value="none">No store</option><option value="basic">Basic store or above</option></select><span class="hint" id="feeHint">Most categories · No store: 13.6% up to $7,500, then 2.35% + $0.40/order ($0.30 on orders of $10 or less).</span></div>
+<div class="adv-only"><label for="pct">Final value fee rate <span class="req">(optional)</span> <button type="button" class="help-btn" aria-expanded="false" aria-label="Help: Final value fee rate">?</button><span class="help-text" hidden>The percentage eBay takes. It fills in from your category and store; edit it only if your exact rate differs.</span></label><input id="pct" type="number" inputmode="decimal" min="0" step="0.01" value="13.6"><span class="hint">Editable — manual override.</span></div>
+<div><label for="shipCost">Shipping Cost <span class="req">(optional)</span> <button type="button" class="help-btn" aria-expanded="false" aria-label="Help: Shipping Cost">?</button><span class="help-text" hidden>What you pay the carrier to send it. Leave $0 if the buyer pays shipping or it is local pickup.</span></label><input id="shipCost" type="number" inputmode="decimal" min="0" step="0.01" value="0"></div>
+<details class="advanced adv-only"><summary>Advanced settings</summary><div class="grid"><div><label for="promoted">Promoted listings ad rate <span class="req">(optional)</span> <button type="button" class="help-btn" aria-expanded="false" aria-label="Help: Promoted listings ad rate">?</button><span class="help-text" hidden>Extra percentage you pay only if the item sells through your promotion. Example: 5% on $100 = $5.</span></label><input id="promoted" type="number" inputmode="decimal" min="0" step="0.1" value="0"></div>
+<div><label for="insertion">Insertion fee for this listing <span class="req">(optional)</span> <button type="button" class="help-btn" aria-expanded="false" aria-label="Help: Insertion fee for this listing">?</button><span class="help-text" hidden>Listing fee, $0.35 after free listings are used up. $0 if this listing was free.</span></label><input id="insertion" type="number" inputmode="decimal" min="0" step="0.01" value="0"><span class="hint">Per listing, $0.35 after free listings. Set 0 if this listing used a free allowance.</span></div></div></details>
+<button type="button" id="moreOptions" aria-expanded="false">More options</button>
 </div>
-<div class="results" aria-live="polite"><table>
+<div class="results" aria-live="polite"><div class="results-head"><span></span><span id="copyMsg" aria-live="polite"></span><button type="button" id="qaCopy">Copy results</button></div><p class="interpret" id="interpret" aria-live="polite"></p><details id="breakdown"><summary>View full breakdown</summary><table>
 <tr><td>Total sale amount (fee base)</td><td id="rTotal">—</td></tr>
 <tr><td>Final value fee</td><td id="rFvf">—</td></tr>
 <tr><td>Per-order fee</td><td id="rOrder">—</td></tr>
@@ -40,8 +47,8 @@ const jsonLd = [{"@context":"https://schema.org","@type":"WebApplication","name"
 <tr><td>Total eBay fees</td><td id="rFees">—</td></tr>
 <tr class="total"><td>Your net profit</td><td id="rNet">—</td></tr>
 <tr><td>Net margin on item price</td><td id="rMargin">—</td></tr>
-</table><p class="interpret" id="interpret" aria-live="polite"></p><h3 class="wtg">Where the money goes</h3><div class="calc-bar" data-bar-fee="rFees" data-bar-base="rTotal" aria-hidden="true"><span class="kept"></span><span class="fees"></span></div><p class="bar-cap">Gold = eBay fees as a share of the total sale amount. Green = amount remaining after eBay fees, before item and shipping costs — that remainder is not profit.</p></div></div>
-<h3>Monthly shop model</h3>
+</table><h3 class="wtg">Where the money goes</h3><div class="calc-bar" data-bar-fee="rFees" data-bar-base="rTotal" aria-hidden="true"><span class="kept"></span><span class="fees"></span></div><p class="bar-cap">Gold = eBay fees as a share of the total sale amount. Green = amount remaining after eBay fees, before item and shipping costs — that remainder is not profit.</p></details></div></div>
+<div class="adv-only monthly-wrap"><h3>Monthly shop model</h3>
 <div class="grid grid3">
 <div><label for="orders">Orders per month</label><input id="orders" type="number" inputmode="decimal" min="0" step="1" value="50"></div>
 <div><label for="subCost">Store subscription ($/month)</label><input id="subCost" type="number" inputmode="decimal" min="0" step="0.01" value="0"></div>
@@ -54,7 +61,7 @@ const jsonLd = [{"@context":"https://schema.org","@type":"WebApplication","name"
 <tr><td>Monthly insertion fees (paid listings × fee)</td><td id="mInsertion">—</td></tr>
 <tr><td>Monthly eBay fees</td><td id="mFees">—</td></tr>
 <tr class="total"><td>Monthly net profit</td><td id="mNet">—</td></tr>
-</table></div>
+</table></div></div>
 </div>
 <p class="note">Fee table checked {FEES_CHECKED} against eBay's official <a href="https://www.ebay.com/sellercenter/selling/start-selling-on-ebay/seller-fees" rel="noopener">Selling Fees</a> page. Rates vary by category and store tier — the rate field above is editable so you can enter your exact rate.</p>
 <h2>How eBay fees work</h2>
@@ -101,17 +108,68 @@ function calc(){
   $('mFees').textContent = fmt((r.totalFees-r.insertion)*orders + insertionMonthly);
   $('mNet').textContent = fmt((r.netProfit+r.insertion)*orders - insertionMonthly - num('subCost') - num('otherCosts'));
   if(r.total<=0){['rFvf','rOrder','rPromoted','rFees','rNet'].forEach(id=>$(id).textContent=fmt(0));$('rMargin').textContent='0.00%';}
+  const parts=[$('store').value==='basic'?'Basic store or above':'no store',num('shipCharged')>0?'buyer shipping '+fmt(num('shipCharged')):'free buyer shipping',num('tax')>0?'tax '+fmt(num('tax')):'no tax',num('promoted')>0?'promoted '+num('promoted')+'%':'no ads',num('insertion')>0?'insertion '+fmt(num('insertion')):'no insertion fee'];
+  $('assumpSummary').textContent='Current assumptions: '+parts.join(', ');
+  $('assumpText').textContent='These settings are included in the result above. Open More options or Advanced to change them.';
   const ip=$('interpret'); ip.classList.toggle('neg',r.total>0&&r.netProfit<0);
-  ip.textContent = r.total<=0 ? 'Enter a sale price to see your profit after eBay fees.'
-    : r.netProfit<0 ? 'You lose '+fmt(Math.abs(r.netProfit))+' on this sale after fees and costs — raise the price or cut costs before listing.'
-    : 'You keep '+fmt(r.netProfit)+' of this '+fmt(r.total)+' sale after eBay fees and your costs — a '+r.marginPct.toFixed(1)+'% net margin on the item price.';
+  const costs=num('itemCost')+num('shipCost');
+  ip.textContent = r.total<=0 ? 'Enter a selling price to see your profit after eBay fees.'
+    : r.netProfit<0 ? 'You sell for '+fmt(num('price')+num('shipCharged'))+', but after '+fmt(r.totalFees)+' in fees and '+fmt(costs)+' in costs you lose '+fmt(Math.abs(r.netProfit))+' on this sale. Raise the price or cut costs before listing.'
+    : r.netProfit===0 ? 'You sell for '+fmt(num('price')+num('shipCharged'))+'. After '+fmt(r.totalFees)+' in fees and '+fmt(costs)+' in costs you break even — no profit, no loss.'
+    : 'You sell for '+fmt(num('price')+num('shipCharged'))+'. After '+fmt(r.totalFees)+' in fees and '+fmt(costs)+' in product and shipping costs, you keep '+fmt(r.netProfit)+' in profit — a '+r.marginPct.toFixed(1)+'% margin.';
 }
 document.querySelectorAll('input,select').forEach(el => el.addEventListener('input', () => {
   if (el.id === 'category' || el.id === 'store') syncRate();
   if (el.id === 'pct') syncHint();
   calc();
 }));
+
+// Phase 31 prototype: Simple/Advanced modes (values preserved, same engine)
+let mode='simple', moreOpen=false;
+function applyMode(){
+  document.querySelectorAll('.adv-only').forEach(el=>{ el.style.display=(mode==='advanced'||moreOpen)?'':'none'; });
+  $('tabSimple').classList.toggle('active',mode==='simple'); $('tabAdvanced').classList.toggle('active',mode==='advanced');
+  $('tabSimple').setAttribute('aria-selected',mode==='simple'); $('tabAdvanced').setAttribute('aria-selected',mode==='advanced');
+  $('moreOptions').style.display=mode==='simple'?'':'none';
+  $('moreOptions').textContent=moreOpen?'Fewer options':'More options';
+  $('moreOptions').setAttribute('aria-expanded',moreOpen);
+  $('assumptions').style.display=mode==='simple'&&!moreOpen?'':'none';
+}
+$('tabSimple').addEventListener('click',()=>{mode='simple';applyMode();});
+$('tabAdvanced').addEventListener('click',()=>{mode='advanced';applyMode();});
+$('moreOptions').addEventListener('click',()=>{moreOpen=!moreOpen;applyMode();});
+document.querySelectorAll('.help-btn').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();const t=b.nextElementSibling;const open=t.hidden;t.hidden=!open;b.setAttribute('aria-expanded',open);}));
+const DEFAULTS={price:100,shipCharged:0,tax:0,itemCost:55,shipCost:0,promoted:0,insertion:0,orders:50,subCost:0,otherCosts:0,paidListings:0,insertionPerListing:0.35};
+function setVals(v){Object.entries(v).forEach(([k,val])=>{if($(k))$(k).value=val;});$('category').selectedIndex=0;$('store').value='none';syncRate();calc();}
+$('qaReset').addEventListener('click',()=>{setVals(DEFAULTS);$('qaMsg').textContent='Reset to defaults.';});
+$('qaExample').addEventListener('click',()=>{setVals({...DEFAULTS,price:100,itemCost:55});$('qaMsg').textContent='Example loaded: $100 sale, $55 cost.';});
+$('qaCopy').addEventListener('click',async()=>{const txt='eBay sale: profit '+$('rNet').textContent+', fees '+$('rFees').textContent+', margin '+$('rMargin').textContent+' — marginpine.com/ebay-fee-calculator/';try{await navigator.clipboard.writeText(txt);$('copyMsg').textContent='Copied.';}catch(e){$('copyMsg').textContent=txt;}});
+applyMode();
 syncRate(); calc();
 </script>
-<div class="sticky-result" aria-hidden="true"><span>Net profit</span><b data-mirror="rNet">—</b></div>
+<div class="sticky-result" aria-hidden="true"><span>Your profit</span><b data-mirror="rNet">—</b></div>
+<style>
+.mode-tabs{display:flex;gap:8px;align-items:center;flex-wrap:wrap;grid-column:1/-1}
+.mode-tab{padding:10px 22px;border:2px solid var(--pine-900);background:#fff;color:var(--pine-900);font-weight:700;border-radius:6px;cursor:pointer;min-height:44px}
+.mode-tab.active{background:var(--pine-900);color:#fff;border-bottom:3px solid var(--gold)}
+.mode-note{color:var(--muted);font-size:.9rem}
+.quick-actions{display:flex;gap:8px;flex-wrap:wrap;grid-column:1/-1;align-items:center}
+.quick-actions button,#moreOptions{padding:8px 14px;border:1px solid var(--line);background:#fff;border-radius:6px;cursor:pointer;font-weight:600;min-height:40px}
+#moreOptions{grid-column:1/-1;color:var(--pine-900)}
+.assumptions{grid-column:1/-1;background:#F3F8F5;border:1px solid var(--line);border-left:3px solid var(--gold);padding:8px 12px;border-radius:6px;margin:0;font-size:.92rem}
+.assumptions summary{cursor:pointer;font-weight:600;color:var(--pine-900)}
+.assumptions p{margin:6px 0 2px}
+.calc{gap:12px;margin:16px 0}
+.lede{margin-bottom:0}
+.mode-tab{padding:8px 18px;min-height:40px}
+.quick-actions button{padding:6px 12px;min-height:36px;font-size:.92rem}
+.results-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;font-weight:700;color:var(--pine-900)}
+#qaCopy{padding:6px 12px;border:1px solid var(--line);background:#fff;border-radius:6px;cursor:pointer;font-weight:600;min-height:36px}
+@media(max-width:640px){.calc{gap:10px;margin:12px 0}.quick-actions{flex-wrap:nowrap}.assumptions{font-size:.88rem}}
+.req{color:var(--muted);font-weight:400;font-size:.85em}
+.help-btn{width:22px;height:22px;border-radius:50%;border:1px solid var(--pine-900);background:#fff;color:var(--pine-900);cursor:pointer;font-weight:700;line-height:1;padding:0}
+.help-text[hidden]{display:none}.help-text{display:block;font-weight:400;background:#F3F8F5;padding:8px 10px;border-radius:6px;margin-top:6px;font-size:.9rem}
+#breakdown summary{font-weight:700;color:var(--pine-900);cursor:pointer;min-height:32px}
+.monthly-wrap{grid-column:1/-1}
+</style>
 </BaseLayout>
